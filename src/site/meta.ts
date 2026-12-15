@@ -45,6 +45,7 @@ export const meta: DemoMeta = {
       'Guests move or cancel a session with a code or a private link',
       'A staff desk with a safe sign-in and today at a glance',
       'Day board for the team with one-press check-in',
+      'A waiting list that books the next person when a place opens',
     ],
     ar: [
       'إقامة ليلة بليلة مع أسعار نهاية الأسبوع',
@@ -73,6 +74,7 @@ export const meta: DemoMeta = {
       'نقل حجز الجلسة أو إلغاؤه برمز أو رابط خاص',
       'مكتب للفريق بتسجيل دخول آمن وملخص لليوم',
       'لوحة يومية للفريق مع تسجيل الوصول بضغطة',
+      'قائمة انتظار تحجز للشخص التالي فور توفر مكان',
     ],
   },
   views: ['', 'stay', 'tours', 'stars', 'trip', 'packing', 'sky', 'tents', 'sun', 'split', 'itinerary', 'phrases', 'weather', 'map', 'currency', 'comfort', 'offline', 'privacy', 'cancel', 'postcard', 'recap', 'sessions', 'manage', 'desk'],
