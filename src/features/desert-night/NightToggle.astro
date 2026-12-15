@@ -1,0 +1,90 @@
+---
+// Day and night theme button for the header. The choice is remembered on this device.
+// The inline script sets the theme before the page paints, so there is no flash of the wrong theme.
+import { en, ar } from './strings';
+interface Props { lang: 'en' | 'ar'; }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+---
+
+<script is:inline>
+  (function () {
+    try {
+      var root = document.querySelector('[data-rn]');
+      if (!root) return;
+      var raw = window.localStorage.getItem('rum-nomads:theme');
+      var pref = raw ? JSON.parse(raw) : null;
+      var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      root.setAttribute('data-theme', pref === 'night' || (pref !== 'day' && dark) ? 'night' : 'day');
+    } catch (e) {}
+  })();
+</script>
+
+<button class="rn-theme" type="button" aria-pressed="false" title={s.label} data-rn-theme>
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z" /></svg>
+  <span class="rn-sr">{s.label}</span>
+</button>
+
+<script>
+  import { loadKey, saveKey } from '../../site/logic';
+  import { cleanPref, prefAfterToggle, resolveTheme, type Theme } from './logic';
+
+  const KEY = 'theme';
+  const btn = document.querySelector<HTMLButtonElement>('[data-rn-theme]');
+  const root = document.querySelector<HTMLElement>('[data-rn]');
+  if (btn && root) init(btn, root);
+
+  function init(btn: HTMLButtonElement, root: HTMLElement) {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    let pref: Theme | null = cleanPref(loadKey<unknown>(KEY, null));
+
+    const apply = () => {
+      const theme = resolveTheme(pref, mq.matches);
+      root.dataset.theme = theme;
+      btn.setAttribute('aria-pressed', String(theme === 'night'));
+    };
+
+    btn.addEventListener('click', () => {
+      pref = prefAfterToggle(resolveTheme(pref, mq.matches), mq.matches);
+      saveKey(KEY, pref);
+      apply();
+    });
+    // With no saved choice, a change of device setting changes the theme too.
+    mq.addEventListener('change', apply);
+    apply();
+  }
+</script>
+
+<style is:global>
+  .rn-theme { display: inline-grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer; transition: transform 0.3s var(--ease), background 0.3s var(--ease), color 0.3s var(--ease); }
+  .rn-theme:hover { transform: translateY(-2px); }
+  .rn-theme[aria-pressed='true'] { background: var(--panel-dark); color: var(--panel-text); border-color: transparent; }
+  .rn[data-theme='night'] {
+    color-scheme: dark;
+    --ink: #f4e6d2;
+    --ink-2: #d8ccbc;
+    --sand: #161b33;
+    --sand-2: #242b50;
+    --paper: #1d2446;
+    --muted: #c9bca9;
+    --line: rgba(244, 230, 210, 0.16);
+    --panel-dark: #2a3160;
+    --panel-text: #f4e6d2;
+    --field: #232a4f;
+    --field-on: #2c3560;
+    --picked: #6b4330;
+    --sold-a: #2d3358;
+    --sold-b: #222845;
+    --past: rgba(244, 230, 210, 0.35);
+    --head-bg: rgba(22, 27, 51, 0.92);
+    --hover: rgba(244, 230, 210, 0.08);
+    --err: #f29a85;
+    --terra-ink: #f0a07a;
+    --terra-2: #a84f32;
+  }
+  body:has(.rn[data-theme='night']) { background: #161b33; }
+  body:has(.rn[data-theme='night']) .nb-credits { background: #161b33; color: #c9bca9; }
+  .rn[data-theme='night'] .rn-brandlogo:not(.is-light) { color: #f4e6d2; }
+  .rn[data-theme='night'] .rn-brandlogo:not(.is-light) .rn-brandlogo__sub { color: #f0a07a; }
+  @media (prefers-reduced-motion: reduce) { .rn-theme { transition: none; } }
+</style>
