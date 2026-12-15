@@ -31,6 +31,7 @@ export const meta: DemoMeta = {
       'Split shared costs, with who owes whom',
       'Hour-by-hour itinerary with drive times and a calendar file',
       'Bedouin Arabic phrasebook with meanings and when to say them',
+      'Month-by-month weather guide with what to wear',
     ],
     ar: [
       'إقامة ليلة بليلة مع أسعار نهاية الأسبوع',
@@ -45,12 +46,13 @@ export const meta: DemoMeta = {
       'قسمة التكاليف المشتركة، ومن يدين لمن',
       'جدول رحلة ساعة بساعة مع أوقات القيادة وملف للتقويم',
       'عبارات عربية بدوية مع المعنى ومتى تُقال',
+      'دليل طقس شهراً بشهر مع ما الذي تلبسينه',
     ],
   },
-  views: ['', 'stay', 'tours', 'stars', 'trip', 'packing', 'sky', 'tents', 'sun', 'split', 'itinerary', 'phrases'],
+  views: ['', 'stay', 'tours', 'stars', 'trip', 'packing', 'sky', 'tents', 'sun', 'split', 'itinerary', 'phrases', 'weather'],
   pages: {
-    en: ['Home', 'Stay', 'Tours', 'Stargazing', 'My trip', 'Packing list', 'Sky map', 'Compare tents', 'Sun planner', 'Split costs', 'Itinerary', 'Phrasebook'],
-    ar: ['الرئيسية', 'الإقامة', 'الجولات', 'مراقبة النجوم', 'رحلتي', 'قائمة التعبئة', 'خريطة السماء', 'مقارنة الخيام', 'مخطط الشمس', 'قسمة التكاليف', 'جدول الرحلة', 'عبارات البدو'],
+    en: ['Home', 'Stay', 'Tours', 'Stargazing', 'My trip', 'Packing list', 'Sky map', 'Compare tents', 'Sun planner', 'Split costs', 'Itinerary', 'Phrasebook', 'Weather guide'],
+    ar: ['الرئيسية', 'الإقامة', 'الجولات', 'مراقبة النجوم', 'رحلتي', 'قائمة التعبئة', 'خريطة السماء', 'مقارنة الخيام', 'مخطط الشمس', 'قسمة التكاليف', 'جدول الرحلة', 'عبارات البدو', 'دليل الطقس'],
   },
   palette: [
     { name: { en: 'Night indigo', ar: 'نيلي الليل' }, hex: '#1c2140' },
