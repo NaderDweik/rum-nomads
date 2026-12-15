@@ -1,0 +1,326 @@
+---
+// Split costs view (#/split): people, shared costs, and who pays whom. Saved on this device only.
+import { en, ar } from './strings';
+interface Props { lang: 'en' | 'ar'; }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+---
+
+<section class="rn-view" data-view="split" aria-labelledby="rn-h-split" hidden>
+  <header class="rn-wrap rn-phead">
+    <p class="rn-kicker">{s.kicker}</p>
+    <h1 class="rn-h1" id="rn-h-split" tabindex="-1" data-rn-title>{s.title}</h1>
+    <p class="rn-lede">{s.lede}</p>
+  </header>
+
+  <div class="rn-wrap rn-split" data-split>
+    <div class="rn-split__grid">
+      <section class="rn-split__card" aria-labelledby="rn-split-people-h">
+        <h2 class="rn-h3" id="rn-split-people-h">{s.peopleTitle}</h2>
+        <form class="rn-split__row" data-split-person-form novalidate>
+          <div class="rn-field">
+            <label for="rn-split-name">{s.nameLabel}</label>
+            <input class="rn-input" id="rn-split-name" type="text" maxlength="40" autocomplete="off" data-split-name aria-describedby="rn-split-person-err" />
+          </div>
+          <button class="rn-btn rn-btn--ghost" type="submit">{s.addPerson}</button>
+        </form>
+        <p class="rn-err" id="rn-split-person-err" data-split-person-err hidden></p>
+        <ul class="rn-split__chips" data-split-people></ul>
+      </section>
+
+      <section class="rn-split__card" aria-labelledby="rn-split-costs-h">
+        <h2 class="rn-h3" id="rn-split-costs-h">{s.costsTitle}</h2>
+        <form class="rn-split__form" data-split-cost-form novalidate>
+          <div class="rn-field">
+            <label for="rn-split-what">{s.whatLabel}</label>
+            <input class="rn-input" id="rn-split-what" type="text" maxlength="60" autocomplete="off" data-split-what />
+          </div>
+          <div class="rn-field">
+            <label for="rn-split-amount">{s.amountLabel}</label>
+            <input class="rn-input rn-input--sm" id="rn-split-amount" type="text" inputmode="decimal" autocomplete="off" data-split-amount aria-describedby="rn-split-cost-err" />
+          </div>
+          <div class="rn-field">
+            <label for="rn-split-payer">{s.paidBy}</label>
+            <select class="rn-input" id="rn-split-payer" data-split-payer></select>
+          </div>
+          <fieldset class="rn-split__share">
+            <legend>{s.sharedBy}</legend>
+            <div class="rn-pack__chips" data-split-shares></div>
+          </fieldset>
+          <button class="rn-btn rn-btn--ember" type="submit">{s.addCost}</button>
+        </form>
+        <p class="rn-err" id="rn-split-cost-err" data-split-cost-err hidden></p>
+        <button class="rn-btn rn-btn--ghost rn-btn--sm" type="button" data-split-trip hidden>{s.useTrip}</button>
+        <ul class="rn-split__list" data-split-costs></ul>
+      </section>
+    </div>
+
+    <section class="rn-split__results" aria-labelledby="rn-split-res-h">
+      <h2 class="rn-h2" id="rn-split-res-h">{s.resultsTitle}</h2>
+      <p class="rn-split__total" aria-live="polite" data-split-total></p>
+      <div class="rn-split__tablewrap">
+        <table class="rn-split__table">
+          <caption class="rn-sr">{s.resultsTitle}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{s.cols.name}</th>
+              <th scope="col">{s.cols.paid}</th>
+              <th scope="col">{s.cols.share}</th>
+              <th scope="col">{s.cols.balance}</th>
+            </tr>
+          </thead>
+          <tbody data-split-rows></tbody>
+        </table>
+      </div>
+      <h3 class="rn-h3 rn-split__h3">{s.settleTitle}</h3>
+      <ol class="rn-split__pays" aria-live="polite" data-split-pays></ol>
+    </section>
+
+    <p class="rn-note rn-split__note">{s.note}</p>
+  </div>
+</section>
+
+<script>
+  import { en, ar } from './strings';
+  import { cleanTrip, cleanAddons, loadKey, saveKey, tripTotal } from '../../site/logic';
+  import { content } from '../../site/content';
+  import {
+    MAX_EXPENSES,
+    addExpense,
+    addPerson,
+    balances,
+    cannotAddPerson,
+    cleanLedger,
+    parseAmount,
+    paidTotals,
+    removeExpense,
+    removePerson,
+    settle,
+    shareTotals,
+    totalFils,
+    type Ledger,
+  } from './logic';
+
+  const KEY = 'split';
+  const host = document.querySelector<HTMLElement>('[data-split]');
+  if (host) init(host);
+
+  function init(host: HTMLElement) {
+    const lang = host.closest<HTMLElement>('[data-rn]')?.dataset.lang === 'ar' ? 'ar' : 'en';
+    const s = lang === 'ar' ? ar : en;
+    const currency = content[lang].common.currency;
+    const money = (fils: number) => `${(fils / 1000).toFixed(3)} ${currency}`;
+
+    const $ = <T extends HTMLElement = HTMLElement>(sel: string) => host.querySelector<T>(sel);
+    const nameIn = $<HTMLInputElement>('[data-split-name]');
+    const personForm = $<HTMLFormElement>('[data-split-person-form]');
+    const personErr = $<HTMLElement>('[data-split-person-err]');
+    const peopleList = $<HTMLElement>('[data-split-people]');
+    const costForm = $<HTMLFormElement>('[data-split-cost-form]');
+    const whatIn = $<HTMLInputElement>('[data-split-what]');
+    const amountIn = $<HTMLInputElement>('[data-split-amount]');
+    const payerSel = $<HTMLSelectElement>('[data-split-payer]');
+    const sharesEl = $<HTMLElement>('[data-split-shares]');
+    const costErr = $<HTMLElement>('[data-split-cost-err]');
+    const tripBtn = $<HTMLButtonElement>('[data-split-trip]');
+    const costsList = $<HTMLElement>('[data-split-costs]');
+    const totalEl = $<HTMLElement>('[data-split-total]');
+    const rowsEl = $<HTMLElement>('[data-split-rows]');
+    const paysEl = $<HTMLElement>('[data-split-pays]');
+    if (!nameIn || !personForm || !personErr || !peopleList || !costForm || !whatIn || !amountIn || !payerSel || !sharesEl || !costErr || !tripBtn || !costsList || !totalEl || !rowsEl || !paysEl) return;
+
+    const el = (tag: string, cls = '', text?: string): HTMLElement => {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text !== undefined) n.textContent = text;
+      return n;
+    };
+    const nameOf = (l: Ledger, id: string) => l.people.find((p) => p.id === id)?.name ?? '';
+
+    let ledger: Ledger = cleanLedger(loadKey<unknown>(KEY, null));
+    let shareSel = new Set<string>(ledger.people.map((p) => p.id));
+    const setErr = (node: HTMLElement, msg: string | null) => {
+      node.textContent = msg ?? '';
+      node.hidden = msg === null;
+    };
+    const commit = (next: Ledger) => {
+      ledger = next;
+      saveKey(KEY, ledger);
+      renderAll();
+    };
+
+    const renderPeople = () => {
+      peopleList.replaceChildren(
+        ...ledger.people.map((p) => {
+          const li = el('li', 'rn-split__chip');
+          li.append(el('span', '', p.name));
+          const x = el('button', 'rn-split__x', '×') as HTMLButtonElement;
+          x.type = 'button';
+          x.setAttribute('aria-label', s.removePerson(p.name));
+          x.addEventListener('click', () => {
+            shareSel.delete(p.id);
+            commit(removePerson(ledger, p.id));
+          });
+          li.append(x);
+          return li;
+        }),
+      );
+      const current = payerSel.value;
+      payerSel.replaceChildren(
+        ...ledger.people.map((p) => {
+          const o = el('option', '', p.name) as HTMLOptionElement;
+          o.value = p.id;
+          return o;
+        }),
+      );
+      if (ledger.people.some((p) => p.id === current)) payerSel.value = current;
+      sharesEl.replaceChildren(
+        ...ledger.people.map((p) => {
+          const label = el('label', 'rn-pack__chip');
+          const box = document.createElement('input');
+          box.type = 'checkbox';
+          box.value = p.id;
+          box.checked = shareSel.has(p.id);
+          box.addEventListener('change', () => {
+            if (box.checked) shareSel.add(p.id);
+            else shareSel.delete(p.id);
+          });
+          label.append(box, el('span', '', p.name));
+          return label;
+        }),
+      );
+      const trip = tripTotal(cleanTrip(loadKey<unknown>('trip', [])), cleanAddons(loadKey<unknown>('addons', {})));
+      tripBtn.hidden = trip <= 0;
+    };
+
+    const renderCosts = () => {
+      if (ledger.expenses.length === 0) {
+        costsList.replaceChildren(el('li', 'rn-note', s.noCosts));
+        return;
+      }
+      costsList.replaceChildren(
+        ...ledger.expenses.map((e) => {
+          const li = el('li', 'rn-split__cost');
+          const top = el('div', 'rn-split__costtop');
+          top.append(el('span', 'rn-split__what', e.what || '—'), el('b', '', money(e.fils)));
+          const meta = el('span', 'rn-split__meta', s.metaLine(nameOf(ledger, e.payer), e.shares.map((id) => nameOf(ledger, id)).join(', ')));
+          const x = el('button', 'rn-btn rn-btn--ghost rn-btn--sm', s.removeCost(e.what || money(e.fils))) as HTMLButtonElement;
+          x.type = 'button';
+          x.addEventListener('click', () => commit(removeExpense(ledger, e.id)));
+          li.append(top, meta, x);
+          return li;
+        }),
+      );
+    };
+
+    const renderResults = () => {
+      const paid = paidTotals(ledger);
+      const share = shareTotals(ledger);
+      const bal = balances(ledger);
+      rowsEl.replaceChildren(
+        ...ledger.people.map((p) => {
+          const tr = el('tr');
+          const b = bal.get(p.id) ?? 0;
+          const status = b > 0 ? s.gets(money(b)) : b < 0 ? s.owes(money(-b)) : s.square;
+          tr.append(el('th', '', p.name), el('td', '', money(paid.get(p.id) ?? 0)), el('td', '', money(share.get(p.id) ?? 0)), el('td', '', status));
+          tr.querySelector('th')?.setAttribute('scope', 'row');
+          return tr;
+        }),
+      );
+      totalEl.textContent = ledger.expenses.length > 0 ? s.total(money(totalFils(ledger))) : '';
+      const transfers = settle(bal);
+      paysEl.replaceChildren(
+        ...(transfers.length === 0
+          ? [el('li', 'rn-note', s.allSquare)]
+          : transfers.map((t) => el('li', '', s.pays(nameOf(ledger, t.from), money(t.fils), nameOf(ledger, t.to))))),
+      );
+    };
+
+    const renderAll = () => {
+      renderPeople();
+      renderCosts();
+      renderResults();
+    };
+
+    personForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const reason = cannotAddPerson(ledger, nameIn.value);
+      const msg = reason === 'invalid' ? s.errInvalid : reason === 'full' ? s.errFull : reason === 'duplicate' ? s.errDup : null;
+      setErr(personErr, msg);
+      nameIn.setAttribute('aria-invalid', msg ? 'true' : 'false');
+      if (msg) return;
+      const before = ledger.people.length;
+      const next = addPerson(ledger, nameIn.value);
+      const added = next.people[next.people.length - 1];
+      if (next.people.length > before && added) shareSel.add(added.id);
+      nameIn.value = '';
+      commit(next);
+      nameIn.focus();
+    });
+
+    const addCost = (what: string, amountText: string) => {
+      const fils = parseAmount(amountText);
+      const payer = payerSel.value;
+      const shares = Array.from(shareSel);
+      if (ledger.people.length < 2) return setErr(costErr, s.errNeedPeople);
+      if (fils === null) return setErr(costErr, s.errAmount);
+      if (!ledger.people.some((p) => p.id === payer)) return setErr(costErr, s.errNeedPeople);
+      if (ledger.expenses.length >= MAX_EXPENSES) return setErr(costErr, s.errFullCosts);
+      const sharers = ledger.people.map((p) => p.id).filter((id) => shares.includes(id));
+      if (sharers.length === 0) return setErr(costErr, s.errNoShare);
+      setErr(costErr, null);
+      commit(addExpense(ledger, what, fils, payer, sharers));
+      return true;
+    };
+
+    costForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (addCost(whatIn.value, amountIn.value)) {
+        whatIn.value = '';
+        amountIn.value = '';
+        amountIn.setAttribute('aria-invalid', 'false');
+        whatIn.focus();
+      } else {
+        amountIn.setAttribute('aria-invalid', parseAmount(amountIn.value) === null ? 'true' : 'false');
+      }
+    });
+
+    tripBtn.addEventListener('click', () => {
+      const total = tripTotal(cleanTrip(loadKey<unknown>('trip', [])), cleanAddons(loadKey<unknown>('addons', {})));
+      if (total > 0) addCost(s.tripWhat, String(total));
+    });
+
+    renderAll();
+  }
+</script>
+
+<style is:global>
+  .rn-split { display: grid; gap: 28px; padding-bottom: 80px; }
+  .rn-split__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; align-items: start; }
+  .rn-split__card { display: grid; gap: 16px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); padding: clamp(18px, 3vw, 26px); }
+  .rn-split__row { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+  .rn-split__row .rn-field { flex: 1 1 200px; }
+  .rn-split__form { display: grid; gap: 14px; }
+  .rn-split__share { min-width: 0; margin: 0; padding: 0; border: 0; display: grid; gap: 8px; }
+  .rn-split__share legend { padding: 0; margin-bottom: 6px; font-weight: 700; font-size: 15px; }
+  .rn-split__chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+  .rn-split__chip { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 6px 0 16px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--field); font-weight: 600; }
+  .rn-split__x { min-width: 44px; min-height: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--ink); font: inherit; font-size: 22px; line-height: 1; cursor: pointer; }
+  .rn-split__x:hover { background: var(--hover); }
+  .rn-split__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .rn-split__cost { display: grid; gap: 6px; padding: 12px 0; border-bottom: 1px dashed var(--line); }
+  .rn-split__costtop { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .rn-split__what { font-weight: 700; overflow-wrap: anywhere; }
+  .rn-split__meta { color: var(--muted); font-size: 14px; }
+  .rn-split__cost .rn-btn { justify-self: start; }
+  .rn-split__results { display: grid; gap: 14px; background: var(--paper); border: 1px solid var(--line); border-radius: 24px; padding: clamp(18px, 3vw, 28px); }
+  .rn-split__total { font-family: var(--serif); font-size: 1.25rem; font-weight: 600; }
+  .rn-split__tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); }
+  .rn-split__table { width: 100%; border-collapse: collapse; font-size: 15px; min-width: 420px; }
+  .rn-split__table th, .rn-split__table td { padding: 12px 14px; border-bottom: 1px solid var(--line); text-align: start; }
+  .rn-split__table tbody tr:last-child th, .rn-split__table tbody tr:last-child td { border-bottom: 0; }
+  .rn-split__table thead th { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .rn-split__h3 { margin-top: 8px; }
+  .rn-split__pays { margin: 0; padding-inline-start: 22px; display: grid; gap: 8px; font-size: 16px; }
+  .rn-split__note { max-width: 70ch; }
+</style>
