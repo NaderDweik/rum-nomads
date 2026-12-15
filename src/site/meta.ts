@@ -40,6 +40,7 @@ export const meta: DemoMeta = {
       'Cancellation: sample terms on a timeline, the refund for your trip by day, and a darker moon date nearby',
       'Star postcard: the real sky of a chosen night with your message, as a picture to keep or send',
       'Trip recap: a card with your nights, dark-sky nights and dune rides for the year',
+      'Camp evenings: live places for the next two weeks, from the site\'s own API',
     ],
     ar: [
       'إقامة ليلة بليلة مع أسعار نهاية الأسبوع',
@@ -63,12 +64,13 @@ export const meta: DemoMeta = {
       'الإلغاء: شروط تجريبية على خط زمني، والاسترداد لرحلتك حسب اليوم، وتاريخ أعتم للقمر قريب',
       'بطاقة النجوم: السماء الحقيقية لليلة تختارينها مع رسالتك، صورة تحتفظين بها أو ترسلينها',
       'ملخص الرحلة: بطاقة فيها ليالي الإقامة وليالي السماء المعتمة وجولات الكثبان للسنة',
+      'أمسيات المخيّم: الأماكن المتبقية مباشرةً لأسبوعين قادمين',
     ],
   },
-  views: ['', 'stay', 'tours', 'stars', 'trip', 'packing', 'sky', 'tents', 'sun', 'split', 'itinerary', 'phrases', 'weather', 'map', 'currency', 'comfort', 'offline', 'privacy', 'cancel', 'postcard', 'recap'],
+  views: ['', 'stay', 'tours', 'stars', 'trip', 'packing', 'sky', 'tents', 'sun', 'split', 'itinerary', 'phrases', 'weather', 'map', 'currency', 'comfort', 'offline', 'privacy', 'cancel', 'postcard', 'recap', 'sessions'],
   pages: {
-    en: ['Home', 'Stay', 'Tours', 'Stargazing', 'My trip', 'Packing list', 'Sky map', 'Compare tents', 'Sun planner', 'Split costs', 'Itinerary', 'Phrasebook', 'Weather guide', 'Wadi Rum map', 'Currency', 'Comfort settings', 'Offline app', 'Privacy centre', 'Cancellation', 'Star postcard', 'Trip recap'],
-    ar: ['الرئيسية', 'الإقامة', 'الجولات', 'مراقبة النجوم', 'رحلتي', 'قائمة التعبئة', 'خريطة السماء', 'مقارنة الخيام', 'مخطط الشمس', 'قسمة التكاليف', 'جدول الرحلة', 'عبارات البدو', 'دليل الطقس', 'خريطة وادي رم', 'العملة', 'إعدادات الراحة', 'التطبيق دون إنترنت', 'مركز الخصوصية', 'الإلغاء', 'بطاقة النجوم', 'ملخص الرحلة'],
+    en: ['Home', 'Stay', 'Tours', 'Stargazing', 'My trip', 'Packing list', 'Sky map', 'Compare tents', 'Sun planner', 'Split costs', 'Itinerary', 'Phrasebook', 'Weather guide', 'Wadi Rum map', 'Currency', 'Comfort settings', 'Offline app', 'Privacy centre', 'Cancellation', 'Star postcard', 'Trip recap', 'Camp evenings'],
+    ar: ['الرئيسية', 'الإقامة', 'الجولات', 'مراقبة النجوم', 'رحلتي', 'قائمة التعبئة', 'خريطة السماء', 'مقارنة الخيام', 'مخطط الشمس', 'قسمة التكاليف', 'جدول الرحلة', 'عبارات البدو', 'دليل الطقس', 'خريطة وادي رم', 'العملة', 'إعدادات الراحة', 'التطبيق دون إنترنت', 'مركز الخصوصية', 'الإلغاء', 'بطاقة النجوم', 'ملخص الرحلة', 'أمسيات المخيّم'],
   },
   palette: [
     { name: { en: 'Night indigo', ar: 'نيلي الليل' }, hex: '#1c2140' },
