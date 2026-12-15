@@ -2,6 +2,8 @@
 
 Sleep under the Wadi Rum stars, then ride out at sunrise.
 
+**Live demo:** [English](https://naderdweik.github.io/rum-nomads/) · [العربية](https://naderdweik.github.io/rum-nomads/ar/)
+
 > **Concept project.** Rum Nomads is a fictional business, not a real client. This site was designed and built as a portfolio piece by Nibnee.
 
 ![Rum Nomads, English version](screenshots/en.webp)
