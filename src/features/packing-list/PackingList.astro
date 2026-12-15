@@ -1,0 +1,210 @@
+---
+// Packing list view (#/packing): season, nights and tours decide the list; ticks are saved on the device.
+import { en, ar } from './strings';
+import { SEASONS, TOURS } from './logic';
+interface Props { lang: 'en' | 'ar'; }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+---
+
+<section class="rn-view" data-view="packing" aria-labelledby="rn-h-packing" hidden>
+  <header class="rn-wrap rn-phead">
+    <p class="rn-kicker">{s.kicker}</p>
+    <h1 class="rn-h1" id="rn-h-packing" tabindex="-1" data-rn-title>{s.title}</h1>
+    <p class="rn-lede">{s.lede}</p>
+  </header>
+
+  <div class="rn-wrap rn-pack" data-pack>
+    <form class="rn-pack__set" data-pack-form>
+      <div class="rn-field">
+        <label for="rn-pack-season">{s.seasonLabel}</label>
+        <select class="rn-input" id="rn-pack-season" data-pack-season>
+          {SEASONS.map((id) => <option value={id}>{s.seasons[id]}</option>)}
+        </select>
+      </div>
+
+      <div class="rn-field">
+        <label for="rn-pack-nights">{s.nightsLabel}</label>
+        <input class="rn-input rn-input--sm" id="rn-pack-nights" type="text" inputmode="numeric" autocomplete="off" value="3" data-pack-nights aria-describedby="rn-pack-nights-hint rn-pack-nights-err" />
+        <p class="rn-hint" id="rn-pack-nights-hint">{s.nightsHint}</p>
+        <p class="rn-err" id="rn-pack-nights-err" data-pack-nights-err hidden>{s.nightsErr}</p>
+      </div>
+
+      <fieldset class="rn-pack__tours">
+        <legend>{s.toursLabel}</legend>
+        <div class="rn-pack__chips">
+          {TOURS.map((id) => (
+            <label class="rn-pack__chip">
+              <input type="checkbox" value={id} data-pack-tour />
+              <span>{s.tours[id]}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    </form>
+
+    <div class="rn-pack__bar">
+      <p class="rn-pack__count" aria-live="polite" data-pack-count></p>
+      <div class="rn-pack__meter" aria-hidden="true"><span data-pack-meter></span></div>
+      <button class="rn-btn rn-btn--ghost rn-btn--sm" type="button" data-pack-print>{s.print}</button>
+      <button class="rn-btn rn-btn--ghost rn-btn--sm" type="button" data-pack-clear>{s.clear}</button>
+    </div>
+
+    <div class="rn-pack__cats" data-pack-list></div>
+
+    <p class="rn-note rn-pack__safety">{s.safety}</p>
+  </div>
+</section>
+
+<script>
+  import { loadKey, saveKey, cleanTrip, cleanAddons } from '../../site/logic';
+  import { en, ar } from './strings';
+  import {
+    CATEGORIES,
+    buildList,
+    cleanChecked,
+    itemIds,
+    parseNights,
+    progress,
+    seasonOf,
+    setupFromTrip,
+    type Need,
+    type Season,
+    type Tour,
+  } from './logic';
+
+  const KEY = 'packing';
+  const host = document.querySelector<HTMLElement>('[data-pack]');
+  if (host) init(host);
+
+  function init(host: HTMLElement) {
+    const lang = host.closest<HTMLElement>('[data-rn]')?.dataset.lang === 'ar' ? 'ar' : 'en';
+    const s = lang === 'ar' ? ar : en;
+
+    const seasonIn = host.querySelector<HTMLSelectElement>('[data-pack-season]');
+    const nightsIn = host.querySelector<HTMLInputElement>('[data-pack-nights]');
+    const nightsErr = host.querySelector<HTMLElement>('[data-pack-nights-err]');
+    const tourIns = Array.from(host.querySelectorAll<HTMLInputElement>('[data-pack-tour]'));
+    const countEl = host.querySelector<HTMLElement>('[data-pack-count]');
+    const meter = host.querySelector<HTMLElement>('[data-pack-meter]');
+    const listEl = host.querySelector<HTMLElement>('[data-pack-list]');
+    const printBtn = host.querySelector<HTMLButtonElement>('[data-pack-print]');
+    const clearBtn = host.querySelector<HTMLButtonElement>('[data-pack-clear]');
+    if (!seasonIn || !nightsIn || !nightsErr || !countEl || !meter || !listEl) return;
+
+    const el = (tag: string, cls = '', text?: string): HTMLElement => {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text !== undefined) n.textContent = text;
+      return n;
+    };
+
+    let checked = new Set<string>(cleanChecked(loadKey<unknown>(KEY, []), itemIds()));
+    let list: Need[] = [];
+
+    // Starting values: season from today's month, nights and tours from the saved trip.
+    const start = setupFromTrip(cleanTrip(loadKey<unknown>('trip', [])), cleanAddons(loadKey<unknown>('addons', {})));
+    seasonIn.value = seasonOf(new Date().getMonth() + 1);
+    nightsIn.value = String(start.nights);
+    tourIns.forEach((box) => {
+      box.checked = start.tours.includes(box.value as Tour);
+    });
+
+    const updateCount = () => {
+      const { done, total } = progress(list, [...checked]);
+      countEl.textContent = total > 0 && done === total ? s.allDone : s.packed(done, total);
+      meter.style.width = `${total > 0 ? Math.round((done / total) * 100) : 0}%`;
+    };
+
+    const render = () => {
+      const nights = parseNights(nightsIn.value);
+      nightsIn.setAttribute('aria-invalid', nights === null ? 'true' : 'false');
+      nightsErr.hidden = nights !== null;
+      if (nights === null) return;
+
+      const tours = tourIns.filter((b) => b.checked).map((b) => b.value as Tour);
+      list = buildList({ season: seasonIn.value as Season, nights, tours });
+
+      const groups = CATEGORIES.map((cat) => {
+        const items = list.filter((n) => n.category === cat);
+        if (items.length === 0) return null;
+        const section = el('section', 'rn-pack__cat');
+        const h = el('h2', '', s.categories[cat]);
+        const ul = el('ul', 'rn-pack__list');
+        for (const it of items) {
+          const li = el('li');
+          const label = el('label', 'rn-pack__item' + (checked.has(it.id) ? ' is-done' : ''));
+          const box = document.createElement('input');
+          box.type = 'checkbox';
+          box.value = it.id;
+          box.checked = checked.has(it.id);
+          label.append(box, el('span', 'rn-pack__name', s.items[it.id as keyof typeof s.items]));
+          if (it.qty > 1) label.append(el('span', 'rn-pack__qty', s.qty(it.qty)));
+          li.append(label);
+          ul.append(li);
+        }
+        section.append(h, ul);
+        return section;
+      }).filter((x): x is HTMLElement => x !== null);
+
+      listEl.replaceChildren(...groups);
+      updateCount();
+    };
+
+    // Ticks update the count in place, so the list does not redraw under the finger or keyboard.
+    listEl.addEventListener('change', (e) => {
+      const box = e.target;
+      if (!(box instanceof HTMLInputElement) || box.type !== 'checkbox') return;
+      if (box.checked) checked.add(box.value);
+      else checked.delete(box.value);
+      box.closest('.rn-pack__item')?.classList.toggle('is-done', box.checked);
+      saveKey(KEY, [...checked]);
+      updateCount();
+    });
+
+    seasonIn.addEventListener('change', render);
+    nightsIn.addEventListener('input', render);
+    tourIns.forEach((box) => box.addEventListener('change', render));
+    printBtn?.addEventListener('click', () => window.print());
+    clearBtn?.addEventListener('click', () => {
+      checked = new Set();
+      saveKey(KEY, []);
+      render();
+    });
+
+    render();
+  }
+</script>
+
+<style is:global>
+  .rn-pack { display: grid; gap: 28px; padding-bottom: 80px; }
+  .rn-pack__set { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); align-items: start; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); padding: clamp(18px, 3vw, 28px); }
+  .rn-pack__tours { grid-column: 1 / -1; min-width: 0; margin: 0; padding: 0; border: 0; display: grid; gap: 8px; }
+  .rn-pack__tours legend { padding: 0; margin-bottom: 8px; font-weight: 700; font-size: 15px; }
+  .rn-pack__chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .rn-pack__chip { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 18px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; font-weight: 600; cursor: pointer; }
+  .rn-pack__chip:has(input:checked) { border-color: var(--ink); box-shadow: 0 0 0 2px var(--gold) inset; }
+  .rn-pack__chip input, .rn-pack__item input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: var(--terra); }
+  .rn-pack__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+  .rn-pack__count { flex: 1 1 260px; font-family: var(--serif); font-size: 1.25rem; font-weight: 600; }
+  .rn-pack__meter { flex: 1 1 100%; height: 8px; border-radius: 999px; background: var(--sand-2); overflow: hidden; }
+  .rn-pack__meter span { display: block; height: 100%; width: 0; background: var(--terra); transition: width 0.4s var(--ease); }
+  .rn-pack__cats { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+  .rn-pack__cat { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); padding: 22px; }
+  .rn-pack__cat h2 { font-size: 1.2rem; margin-bottom: 10px; }
+  .rn-pack__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .rn-pack__item { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 6px; border-radius: 10px; cursor: pointer; }
+  .rn-pack__item:hover { background: rgba(28, 33, 64, 0.05); }
+  .rn-pack__item.is-done .rn-pack__name { text-decoration: line-through; color: var(--muted); }
+  .rn-pack__name { overflow-wrap: anywhere; }
+  .rn-pack__qty { margin-inline-start: auto; font-weight: 700; color: var(--terra-ink); white-space: nowrap; }
+  .rn-pack__safety { max-width: 70ch; }
+  @media (prefers-reduced-motion: reduce) { .rn-pack__meter span { transition: none; } }
+  @media print {
+    body:has(.rn) { background: #fff; }
+    .rn, .rn-main { background: #fff; color: #000; }
+    .rn-head, .rn-foot, .rn-toast, .rn-skip, .nb-demo, .nb-credits, .rn-pack__set, .rn-pack__bar .rn-btn, .rn-pack__meter { display: none !important; }
+    .rn-pack__cat { background: none; border-color: #999; break-inside: avoid; }
+    .rn-pack__item:hover { background: none; }
+  }
+</style>
