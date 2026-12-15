@@ -1,0 +1,254 @@
+---
+// Trip recap (#/recap): nights, dark-sky nights and dune rides for a year, as a page and a PNG card.
+import type { Lang } from '../../types';
+import { en, ar } from './strings';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+---
+
+<section class="rn-view kt-view rc" data-view="recap" aria-labelledby="rc-h" hidden>
+  <div class="rn-wrap" data-rc-root data-copy={JSON.stringify(s)}>
+    <p class="rn-kicker">{s.kicker}</p>
+    <h1 class="rn-h1" id="rc-h" tabindex="-1" data-rn-title>{s.title}</h1>
+    <p class="kt-lead">{s.lead}</p>
+
+    <div class="rc-grid">
+      <div class="rc-side">
+        <div class="kt-field rc-year">
+          <label for="rc-year">{s.yearLabel}</label>
+          <select class="rn-input" id="rc-year" data-rc-year></select>
+        </div>
+        <p class="rc-sample" data-rc-sample hidden></p>
+        <dl class="rc-stats">
+          <div class="rc-stat">
+            <dt>{s.nights}</dt>
+            <dd data-rc-nights>0</dd>
+            <p class="rc-hint">{s.nightsHint}</p>
+          </div>
+          <div class="rc-stat">
+            <dt>{s.darkNights}</dt>
+            <dd data-rc-dark>0</dd>
+            <p class="rc-hint">{s.darkHint}</p>
+          </div>
+          <div class="rc-stat">
+            <dt>{s.duneRides}</dt>
+            <dd data-rc-dune>0</dd>
+            <p class="rc-hint">{s.duneHint}</p>
+          </div>
+        </dl>
+        <button class="rn-btn rn-btn--ember" type="button" data-rc-dl>{s.download}</button>
+      </div>
+
+      <figure class="rc-figure">
+        <canvas class="rc-canvas" width="1080" height="1350" role="img" aria-label={s.preview(0, false)} data-rc-canvas></canvas>
+      </figure>
+    </div>
+    <p class="rc-note">{s.note}</p>
+  </div>
+</section>
+
+<style is:global>
+  .rc .rc-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 4vw, 48px); align-items: start; margin-bottom: 24px; }
+  .rc .rc-side { display: grid; gap: 18px; min-width: 0; }
+  .rc .rc-year { margin: 0; max-width: 220px; }
+  .rc .rc-sample { padding: 10px 14px; border-radius: 12px; border: 1px dashed currentColor; font-weight: 600; margin: 0; }
+  .rc .rc-stats { display: grid; gap: 12px; margin: 0; }
+  .rc .rc-stat { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 4px 16px; padding: 14px 18px; border-radius: 16px; background: var(--paper); border: 1px solid var(--line); }
+  .rc .rc-stat dt { font-weight: 700; grid-column: 1; }
+  .rc .rc-stat dd { margin: 0; grid-column: 2; grid-row: 1 / span 2; font-family: var(--serif); font-size: clamp(2.2rem, 6vw, 3rem); font-weight: 600; line-height: 1; color: var(--terra-ink); }
+  .rc .rc-hint { grid-column: 1; margin: 0; font-size: 14px; color: var(--muted); }
+  .rc .rc-side .rn-btn { justify-self: start; }
+  .rc .rc-figure { margin: 0; min-width: 0; }
+  .rc .rc-canvas { display: block; width: 100%; max-width: 480px; height: auto; aspect-ratio: 4 / 5; margin-inline: auto; border-radius: 14px; border: 1px solid var(--line); }
+  .rc .rc-note { color: var(--muted); font-size: 15px; max-width: 70ch; }
+  @media (max-width: 760px) { .rc .rc-grid { grid-template-columns: minmax(0, 1fr); } }
+</style>
+
+<script>
+  import { en, ar } from './strings';
+  import { hasData, recapFor, sampleRecap, yearOptions, type Recap } from './logic';
+  import { cleanAddons, cleanTrip, localToday, loadKey } from '../../site/logic';
+
+  const root = document.querySelector<HTMLElement>('[data-rc-root]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const isAr = root.closest<HTMLElement>('[data-rn]')?.dataset.lang === 'ar';
+    const s = isAr ? ar : en;
+    const q = <T extends HTMLElement>(n: string) => root.querySelector<T>(`[${n}]`)!;
+    const yearSel = q<HTMLSelectElement>('data-rc-year');
+    const sampleEl = q('data-rc-sample');
+    const canvas = q<HTMLCanvasElement>('data-rc-canvas');
+    const dl = q<HTMLButtonElement>('data-rc-dl');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const serif = isAr ? '"Harmattan", "Bodoni Moda", serif' : '"Bodoni Moda", Georgia, serif';
+    const sans = isAr ? '"Rubik", "Figtree", sans-serif' : '"Figtree", "Helvetica Neue", Arial, sans-serif';
+    const W = 1080;
+    const H = 1350;
+    const INK = '#1c2140';
+    const TERRA = '#b8553a';
+    const EMBER = '#e08a5c';
+    const SAND = '#f4e6d2';
+
+    const today = localToday();
+    for (const y of yearOptions(today)) {
+      const o = document.createElement('option');
+      o.value = String(y);
+      o.textContent = String(y);
+      yearSel.append(o);
+    }
+
+    let ready = false;
+    let current: Recap = sampleRecap(Number(today.slice(0, 4)));
+
+    const view = (): Recap => {
+      const year = Number(yearSel.value);
+      const stays = cleanTrip(loadKey<unknown>('trip', []));
+      const addons = cleanAddons(loadKey<unknown>('addons', {}));
+      const r = recapFor(stays, addons, year, localToday());
+      return hasData(r) ? r : sampleRecap(year);
+    };
+
+    const drawCard = (r: Recap) => {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.fillStyle = SAND;
+      ctx.fillRect(0, 0, W, H);
+      // Scattered stars, fixed pattern so the card looks the same each time.
+      let seed = 7;
+      const rnd = () => {
+        seed = (seed * 16807) % 2147483647;
+        return seed / 2147483647;
+      };
+      ctx.fillStyle = 'rgba(28, 33, 64, 0.22)';
+      for (let i = 0; i < 90; i++) {
+        ctx.beginPath();
+        ctx.arc(rnd() * W, rnd() * (H * 0.55), 1 + rnd() * 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      const dune = (fill: string, y: number, amp: number, phase: number) => {
+        ctx.beginPath();
+        ctx.moveTo(0, H);
+        ctx.lineTo(0, y);
+        for (let x = 0; x <= W; x += 30) ctx.lineTo(x, y - amp * Math.sin(x / 210 + phase));
+        ctx.lineTo(W, H);
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+      };
+      dune(EMBER, 1040, 60, 0.6);
+      dune(TERRA, 1130, 40, 2.1);
+      dune(INK, 1230, 26, 4.0);
+
+      const edge = isAr ? W - 80 : 80;
+      ctx.direction = isAr ? 'rtl' : 'ltr';
+      ctx.textAlign = isAr ? 'right' : 'left';
+      ctx.fillStyle = TERRA;
+      ctx.font = `600 34px ${sans}`;
+      ctx.fillText(s.cardKicker, edge, 130);
+      ctx.fillStyle = INK;
+      ctx.font = `600 300px ${serif}`;
+      ctx.fillText(String(r.year), edge, 420);
+
+      if (r.sample) {
+        const label = s.cardExample;
+        ctx.font = `600 30px ${sans}`;
+        const w = ctx.measureText(label).width + 40;
+        const x = isAr ? 80 : W - 80 - w;
+        ctx.fillStyle = INK;
+        ctx.beginPath();
+        ctx.roundRect(x, 80, w, 56, 28);
+        ctx.fill();
+        ctx.fillStyle = SAND;
+        ctx.textAlign = 'center';
+        ctx.fillText(label, x + w / 2, 119);
+      }
+
+      // Three numbers in a row. Reading order follows the page direction, so Arabic starts on the right.
+      const stats = [
+        { n: r.nights, t: s.nights },
+        { n: r.darkNights, t: s.darkNights },
+        { n: r.duneRides, t: s.duneRides },
+      ];
+      const xs = [180, 540, 900];
+      if (isAr) xs.reverse();
+      ctx.textAlign = 'center';
+      stats.forEach((st, i) => {
+        const x = xs[i];
+        ctx.strokeStyle = 'rgba(28, 33, 64, 0.25)';
+        ctx.lineWidth = 2;
+        if (i > 0) {
+          ctx.beginPath();
+          ctx.moveTo(x - 180, 560);
+          ctx.lineTo(x - 180, 800);
+          ctx.stroke();
+        }
+        ctx.fillStyle = TERRA;
+        ctx.font = `600 190px ${serif}`;
+        ctx.fillText(String(st.n), x, 700);
+        ctx.fillStyle = INK;
+        ctx.font = `600 36px ${sans}`;
+        wrapCentered(st.t, x, 760, 300);
+      });
+
+      ctx.fillStyle = INK;
+      ctx.font = `400 30px ${sans}`;
+      ctx.textAlign = 'center';
+      ctx.fillText(s.cardNote, W / 2, 1305);
+      ctx.strokeStyle = INK;
+      ctx.globalAlpha = 0.4;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(24, 24, W - 48, H - 48);
+      ctx.globalAlpha = 1;
+    };
+
+    // Splits a label into lines that fit the column, centred on x.
+    const wrapCentered = (text: string, x: number, y: number, max: number) => {
+      const words = text.split(' ');
+      let line = '';
+      const out: string[] = [];
+      for (const w of words) {
+        const next = line ? `${line} ${w}` : w;
+        if (ctx.measureText(next).width <= max) line = next;
+        else { out.push(line); line = w; }
+      }
+      if (line) out.push(line);
+      out.forEach((l, i) => ctx.fillText(l, x, y + i * 44));
+    };
+
+    const paint = () => {
+      current = view();
+      q('data-rc-nights').textContent = String(current.nights);
+      q('data-rc-dark').textContent = String(current.darkNights);
+      q('data-rc-dune').textContent = String(current.duneRides);
+      sampleEl.hidden = !current.sample;
+      sampleEl.textContent = current.sample ? s.sample(current.year) : '';
+      canvas.setAttribute('aria-label', s.preview(current.year, current.sample));
+      if (ready) drawCard(current);
+    };
+
+    yearSel.addEventListener('change', paint);
+    window.addEventListener('hashchange', () => { if (location.hash.startsWith('#/recap')) paint(); });
+    window.addEventListener('rn:currency', paint);
+    dl.addEventListener('click', () => {
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `rum-nomads-recap-${current.year}.png`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }, 'image/png');
+    });
+
+    const fontsReady = document.fonts?.ready ?? Promise.resolve();
+    Promise.all([
+      document.fonts?.load(`300px ${serif}`).catch(() => null),
+      document.fonts?.load(`34px ${sans}`).catch(() => null),
+    ]).then(() => fontsReady).then(() => { ready = true; paint(); });
+    paint();
+  }
+</script>
