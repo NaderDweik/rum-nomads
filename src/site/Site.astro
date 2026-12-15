@@ -8,6 +8,8 @@ import PackingList from '../features/packing-list/PackingList.astro';
 import { en as packEn, ar as packAr } from '../features/packing-list/strings';
 import StarMap from '../features/star-map/StarMap.astro';
 import { en as skyEn, ar as skyAr } from '../features/star-map/strings';
+import TentCompare from '../features/tent-compare/TentCompare.astro';
+import { en as tcEn, ar as tcAr } from '../features/tent-compare/strings';
 
 interface Props { lang: 'en' | 'ar'; }
 const { lang } = Astro.props;
@@ -19,6 +21,7 @@ const tentIcon = (id: TentId) => (id === 'dome' ? 'dome' : 'tent');
 const ph = photosFor('rum-nomads');
 const packT = isAr ? packAr : packEn;
 const skyT = isAr ? skyAr : skyEn;
+const tcT = isAr ? tcAr : tcEn;
 ---
 
 <div class="rn" data-rn data-lang={lang} lang={lang} dir={isAr ? 'rtl' : 'ltr'}>
@@ -209,6 +212,7 @@ const skyT = isAr ? skyAr : skyEn;
                 </span>
               </label>
             ))}
+            <p class="rn-hint"><a class="rn-link" href="#/tents">{tcT.inStay}</a></p>
           </fieldset>
 
           <button class="rn-btn rn-btn--ember rn-btn--block" type="submit" data-rn-reserve>{t.stay.reserve}</button>
@@ -253,6 +257,9 @@ const skyT = isAr ? skyAr : skyEn;
         </div>
       </div>
     </section>
+
+    <!-- ================= TENT COMPARISON ================= -->
+    <TentCompare lang={lang} />
 
     <!-- ================= TOURS ================= -->
     <section class="rn-view" data-view="tours" aria-labelledby="rn-h-tours-p" hidden>
@@ -443,6 +450,7 @@ const skyT = isAr ? skyAr : skyEn;
           {t.nav.items.map((i) => <li><a href={i.href}>{i.label}</a></li>)}
           <li><a href="#/packing">{packT.link}</a></li>
           <li><a href="#/sky">{skyT.link}</a></li>
+          <li><a href="#/tents">{tcT.link}</a></li>
         </ul>
       </div>
     </div>
