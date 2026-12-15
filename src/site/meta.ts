@@ -41,6 +41,7 @@ export const meta: DemoMeta = {
       'Star postcard: the real sky of a chosen night with your message, as a picture to keep or send',
       'Trip recap: a card with your nights, dark-sky nights and dune rides for the year',
       'Camp evenings: live places for the next two weeks, from the site\'s own API',
+      'Session booking with a code in one short form',
     ],
     ar: [
       'إقامة ليلة بليلة مع أسعار نهاية الأسبوع',
@@ -65,6 +66,7 @@ export const meta: DemoMeta = {
       'بطاقة النجوم: السماء الحقيقية لليلة تختارينها مع رسالتك، صورة تحتفظين بها أو ترسلينها',
       'ملخص الرحلة: بطاقة فيها ليالي الإقامة وليالي السماء المعتمة وجولات الكثبان للسنة',
       'أمسيات المخيّم: الأماكن المتبقية مباشرةً لأسبوعين قادمين',
+      'حجز الجلسات بنموذج قصير مع رمز للحجز',
     ],
   },
   views: ['', 'stay', 'tours', 'stars', 'trip', 'packing', 'sky', 'tents', 'sun', 'split', 'itinerary', 'phrases', 'weather', 'map', 'currency', 'comfort', 'offline', 'privacy', 'cancel', 'postcard', 'recap', 'sessions'],
