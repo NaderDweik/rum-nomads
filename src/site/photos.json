@@ -1,0 +1,122 @@
+{
+  "hero": {
+    "id": "wLUZLV4l_vg",
+    "raw": "https://images.unsplash.com/photo-1643051106558-e59ba069144e",
+    "w": 3571,
+    "h": 2009,
+    "color": "#260c0c",
+    "blur": "LMCPIt%ME1of.T%Mi^W=%ho#I:%1",
+    "alt": {
+      "en": "Lit geodesic dome tents at dusk beneath the red rock cliffs of Wadi Rum",
+      "ar": "خيام قبّة مضاءة عند الغروب أسفل جبال وادي رم الحمراء"
+    },
+    "author": "Jared Schwitzke",
+    "authorUrl": "https://unsplash.com/@jaredschwitzke",
+    "link": "https://unsplash.com/photos/a-group-of-domes-lit-up-at-night-wLUZLV4l_vg"
+  },
+  "stay-bedouin": {
+    "id": "wsr2lnaEeY0",
+    "raw": "https://images.unsplash.com/photo-1763544376867-7ad4e9e366cc",
+    "w": 5089,
+    "h": 3817,
+    "color": "#d9d9d9",
+    "blur": "LfGuBzIUELRjKPRjxGay01t7ozt7",
+    "alt": {
+      "en": "Bedouin-style tent seating area with a striped rug and lanterns overlooking the sand",
+      "ar": "جلسة بخيمة بدوية مع سجادة مخططة وفوانيس تطل على رمال الصحراء"
+    },
+    "author": "Sebastian S",
+    "authorUrl": "https://unsplash.com/@izeberg",
+    "link": "https://unsplash.com/photos/desert-oasis-seating-area-overlooking-sandy-dunes-wsr2lnaEeY0"
+  },
+  "stay-dome": {
+    "id": "sgMr3MaJMjE",
+    "raw": "https://images.unsplash.com/photo-1795282666262-22e294b4ece6",
+    "w": 7952,
+    "h": 4472,
+    "color": "#d9c0c0",
+    "blur": "LnH^YWj[I:so~WofjFa}yDoLayay",
+    "alt": {
+      "en": "Stargazer dome tents at the camp with Wadi Rum rock formations behind",
+      "ar": "خيام القبّة لمراقبة النجوم في المخيم وخلفها تشكيلات وادي رم الصخرية"
+    },
+    "author": "Shashi Ghosh",
+    "authorUrl": "https://unsplash.com/@shashishankarghosh",
+    "link": "https://unsplash.com/photos/geodesic-dome-tents-in-desert-landscape-sgMr3MaJMjE"
+  },
+  "stay-family": {
+    "id": "C2v_uor_67A",
+    "raw": "https://images.unsplash.com/photo-1762254804915-967868db1ece",
+    "w": 2784,
+    "h": 4176,
+    "color": "#8c7373",
+    "blur": "L7JsX@tRJUae3?9GM|Vs4:ROtlWU",
+    "alt": {
+      "en": "Large canvas family tents at the desert camp at dusk",
+      "ar": "خيام عائلية كبيرة من القماش في مخيم الصحراء عند الغروب"
+    },
+    "author": "Tommaso Ubezio",
+    "authorUrl": "https://unsplash.com/@tommasoubezio",
+    "link": "https://unsplash.com/photos/desert-tents-set-up-in-a-rocky-arid-landscape-C2v_uor_67A"
+  },
+  "stay-suite": {
+    "id": "S4r1vhZ_s6Y",
+    "raw": "https://images.unsplash.com/photo-1784749464954-3603b21a7a0d",
+    "w": 4640,
+    "h": 6960,
+    "color": "#402626",
+    "blur": "LQCZFm%1R*WX%it7ayj]0LR+oej]",
+    "alt": {
+      "en": "Premium lounge with a canopy, curtains and cushions overlooking the desert",
+      "ar": "صالة فاخرة بمظلة وستائر ووسائد تطل على الصحراء"
+    },
+    "author": "Rafael Peier",
+    "authorUrl": "https://unsplash.com/@rafaelpeier",
+    "link": "https://unsplash.com/photos/luxurious-outdoor-lounge-with-a-canopy-and-desert-sunset-S4r1vhZ_s6Y"
+  },
+  "tour-jeep": {
+    "id": "gOQMwGlYe2I",
+    "raw": "https://images.unsplash.com/photo-1615023691139-47180d57138f",
+    "w": 3000,
+    "h": 4000,
+    "color": "#404059",
+    "blur": "LQGtE9^hxst67MkBs-oL0NE3RkR*",
+    "alt": {
+      "en": "A 4x4 driving across the Wadi Rum desert at sunset",
+      "ar": "سيارة دفع رباعي تجتاز صحراء وادي رم عند الغروب"
+    },
+    "author": "Daniele Colucci",
+    "authorUrl": "https://unsplash.com/@daniele71043",
+    "link": "https://unsplash.com/photos/black-car-on-desert-during-daytime-gOQMwGlYe2I"
+  },
+  "tour-camel": {
+    "id": "llTLNIFEgZ8",
+    "raw": "https://images.unsplash.com/photo-1580136150416-1f339f619235",
+    "w": 6000,
+    "h": 4000,
+    "color": "#73a6c0",
+    "blur": "LcHCG[DiRkozL4t6jFjYIpx^adWA",
+    "alt": {
+      "en": "Camels resting in the desert",
+      "ar": "جمال تستريح في الصحراء"
+    },
+    "author": "Konstantinos Kaskanis",
+    "authorUrl": "https://unsplash.com/@k_kaskanis",
+    "link": "https://unsplash.com/photos/a-group-of-camels-are-standing-in-the-desert-llTLNIFEgZ8"
+  },
+  "night": {
+    "id": "KY468wOOCaE",
+    "raw": "https://images.unsplash.com/photo-1569399388591-15a984a90f66",
+    "w": 6000,
+    "h": 4000,
+    "color": "#0c2626",
+    "blur": "LIA-F$?HH?xt0LNb%2M{DNE1OFt7",
+    "alt": {
+      "en": "Milky Way and stars above a desert mountain silhouette",
+      "ar": "درب التبانة والنجوم فوق جبل في الصحراء"
+    },
+    "author": "Alex Azabache",
+    "authorUrl": "https://unsplash.com/@alexazabache",
+    "link": "https://unsplash.com/photos/silhouette-of-mountain-during-daytime-KY468wOOCaE"
+  }
+}

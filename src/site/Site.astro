@@ -1,0 +1,1417 @@
+---
+import { content, tents, tours, type TentId, type TourId } from './content';
+import Logo from './Logo.astro';
+import Art from './Art.astro';
+import Photo from '../Photo.astro';
+import { photosFor } from '../photo';
+
+interface Props { lang: 'en' | 'ar'; }
+const { lang } = Astro.props;
+const t = content[lang];
+const isAr = lang === 'ar';
+const fmt = (n: number) => `${n} ${t.common.currency}`;
+const tourIcon: Record<TourId, 'jeep' | 'camel' | 'balloon'> = { jeep: 'jeep', camel: 'camel', balloon: 'balloon' };
+const tentIcon = (id: TentId) => (id === 'dome' ? 'dome' : 'tent');
+const ph = photosFor('rum-nomads');
+---
+
+<div class="rn" data-rn data-lang={lang} lang={lang} dir={isAr ? 'rtl' : 'ltr'}>
+  <a class="rn-skip" href="#rn-main">{t.nav.skip}</a>
+
+  <!-- ================= HEADER ================= -->
+  <header class="rn-head" data-rn-head>
+    <div class="rn-head__in">
+      <a class="rn-logo" href="#/" aria-label={t.brand.homeLabel}>
+        <Logo lang={lang} size={44} />
+      </a>
+
+      <nav class="rn-nav" aria-label={t.nav.primary}>
+        <ul>
+          {t.nav.items.map((i) => (
+            <li><a href={i.href} data-rn-nav={i.id || 'home'}>{i.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+
+      <div class="rn-head__act">
+        <a class="rn-trip-link" href="#/trip" aria-label={t.nav.tripCount}>
+          <span class="rn-trip-link__ico" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20 L12 5 L20 20 Z" /><path d="M12 20 V12" /></svg>
+          </span>
+          <span class="rn-badge" data-rn-count hidden>0</span>
+        </a>
+        <a class="rn-btn rn-btn--ember rn-head__cta" href="#/stay">{t.nav.cta}</a>
+        <button class="rn-burger" type="button" aria-expanded="false" aria-controls="rn-menu" data-rn-burger>
+          <span class="rn-burger__lines" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="rn-sr" data-rn-burger-label>{t.nav.menu}</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="rn-menu" id="rn-menu" data-rn-menu hidden>
+      <nav aria-label={t.nav.primary}>
+        <ul>
+          {t.nav.items.map((i) => (
+            <li><a href={i.href} data-rn-nav={i.id || 'home'}>{i.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <a class="rn-btn rn-btn--ember rn-btn--block" href="#/stay">{t.nav.cta}</a>
+    </div>
+  </header>
+
+  <main id="rn-main" class="rn-main" tabindex="-1">
+    <!-- ================= HOME ================= -->
+    <section class="rn-view" data-view="home" aria-labelledby="rn-h-home">
+      <div class="rn-hero">
+        <div class="rn-wrap rn-hero__grid">
+          <div class="rn-hero__text">
+            <p class="rn-kicker">{t.home.kicker}</p>
+            <h1 class="rn-hero__title" id="rn-h-home" tabindex="-1" data-rn-title>
+              <span class="rn-hero__l">{t.home.hero[0]}</span>
+              <em class="rn-hero__l rn-hero__l--em">{t.home.hero[1]}</em>
+            </h1>
+            <p class="rn-lede">{t.home.lede}</p>
+            <div class="rn-actions">
+              <a class="rn-btn rn-btn--ember" href="#/stay">{t.home.ctaStay}</a>
+              <a class="rn-btn rn-btn--ghost" href="#/tours">{t.home.ctaTours}</a>
+            </div>
+            <p class="rn-note">{t.home.heroNote}</p>
+          </div>
+          <div class={ph.hero ? 'rn-hero__art rn-hero__art--photo' : 'rn-hero__art'} data-rn-heroart>
+            {ph.hero ? (
+              <Photo p={ph.hero} lang={lang} ar={640 / 520} width={960} sizes="(max-width: 900px) 100vw, 50vw" priority />
+            ) : (
+              <Art name="hero" label={t.home.hero.join(' ')} />
+            )}
+          </div>
+        </div>
+      </div>
+
+      <section class="rn-wrap rn-statsband" aria-label={t.home.statsTitle}>
+        {t.home.stats.map((s) => (
+          <div class="rn-stat"><b>{s.n}</b><span>{s.l}</span></div>
+        ))}
+      </section>
+
+      <section class="rn-wrap rn-section" aria-labelledby="rn-h-how">
+        <h2 class="rn-h2" id="rn-h-how">{t.home.howTitle}</h2>
+        <ol class="rn-how">
+          {t.home.how.map((s, i) => (
+            <li class="rn-how__item">
+              <span class="rn-how__n">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{s.t}</h3>
+              <p>{s.x}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section class="rn-wrap rn-section" aria-labelledby="rn-h-tents">
+        <div class="rn-sechead">
+          <h2 class="rn-h2" id="rn-h-tents">{t.home.tentsTitle}</h2>
+          <p>{t.home.tentsLede}</p>
+        </div>
+        <div class="rn-grid rn-grid--4">
+          {tents.map((tn) => (
+            <a class="rn-card rn-card--link" href={`#/stay?tent=${tn.id}`}>
+              {ph[`stay-${tn.id}`] ? (
+                <span class="rn-card__art rn-card__art--photo"><Photo p={ph[`stay-${tn.id}`]} lang={lang} ar={4 / 3} width={480} sizes="(max-width: 900px) 100vw, 25vw" /></span>
+              ) : (
+                <span class="rn-card__art"><Art name={tentIcon(tn.id)} size={84} /></span>
+              )}
+              <h3>{tn.name[lang]}</h3>
+              <p>{tn.desc[lang]}</p>
+              <span class="rn-card__meta">{fmt(tn.rate)} · {t.common.night}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <section class="rn-wrap rn-section" aria-labelledby="rn-h-tours">
+        <div class="rn-sechead">
+          <h2 class="rn-h2" id="rn-h-tours">{t.home.toursTitle}</h2>
+        </div>
+        <div class="rn-grid rn-grid--3">
+          {tours.map((tr) => (
+            <a class="rn-card rn-card--link" href="#/tours">
+              {ph[`tour-${tr.id}`] ? (
+                <span class="rn-card__art rn-card__art--photo"><Photo p={ph[`tour-${tr.id}`]} lang={lang} ar={4 / 3} width={480} sizes="(max-width: 900px) 100vw, 33vw" /></span>
+              ) : (
+                <span class="rn-card__art"><Art name={tourIcon[tr.id]} size={84} /></span>
+              )}
+              <h3>{tr.name[lang]}</h3>
+              <p>{tr.desc[lang]}</p>
+              <span class="rn-card__meta">{fmt(tr.unit)} {tr.unitKey === 'vehicle' ? t.common.perVehicle : t.common.perPerson}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+
+      <section class="rn-wrap rn-quote" aria-label={t.home.quoteBy}>
+        <blockquote>
+          <p>“{t.home.quote}”</p>
+          <footer>— {t.home.quoteBy}</footer>
+        </blockquote>
+      </section>
+    </section>
+
+    <!-- ================= STAY ================= -->
+    <section class="rn-view" data-view="stay" aria-labelledby="rn-h-stay" hidden>
+      <header class="rn-wrap rn-phead">
+        <p class="rn-kicker">{t.stay.kicker}</p>
+        <h1 class="rn-h1" id="rn-h-stay" tabindex="-1" data-rn-title>{t.stay.title}</h1>
+        <p class="rn-lede">{t.stay.lede}</p>
+      </header>
+
+      <div class="rn-wrap rn-stay">
+        <form class="rn-form" data-rn-stay novalidate>
+          <div class="rn-dates">
+            <div class="rn-field">
+              <label for="rn-from">{t.stay.fromLabel}</label>
+              <input id="rn-from" class="rn-input" type="date" name="from" data-rn-from aria-describedby="rn-e-from" />
+              <p class="rn-err" id="rn-e-from" data-rn-err="from" hidden></p>
+            </div>
+            <div class="rn-field">
+              <label for="rn-to">{t.stay.toLabel}</label>
+              <input id="rn-to" class="rn-input" type="date" name="to" data-rn-to aria-describedby="rn-e-to" />
+              <p class="rn-err" id="rn-e-to" data-rn-err="to" hidden></p>
+            </div>
+          </div>
+
+          <div class="rn-field">
+            <label for="rn-guests">{t.stay.guestsLabel}</label>
+            <input id="rn-guests" class="rn-input rn-input--sm" type="number" name="guests" min="1" max="5" value="2" inputmode="numeric" data-rn-guests aria-describedby="rn-e-guests rn-h-guests" />
+            <p class="rn-hint" id="rn-h-guests">{t.stay.guestsHelp}</p>
+            <p class="rn-err" id="rn-e-guests" data-rn-err="guests" hidden></p>
+          </div>
+
+          <fieldset class="rn-tents">
+            <legend>{t.stay.tentLegend}</legend>
+            {tents.map((tn) => (
+              <label class={ph[`stay-${tn.id}`] ? 'rn-tent rn-tent--photo' : 'rn-tent'}>
+                <input type="radio" name="rn-tent" value={tn.id} data-rn-tent checked={tn.id === 'bedouin'} />
+                <span class="rn-tent__card">
+                  {ph[`stay-${tn.id}`] ? (
+                    <span class="rn-tent__art rn-tent__art--photo"><Photo p={ph[`stay-${tn.id}`]} lang={lang} ar={16 / 10} width={420} sizes="(max-width: 900px) 100vw, 360px" /></span>
+                  ) : (
+                    <span class="rn-tent__art"><Art name={tentIcon(tn.id)} size={64} /></span>
+                  )}
+                  <span class="rn-tent__name">{tn.name[lang]}</span>
+                  <span class="rn-tent__desc">{tn.desc[lang]}</span>
+                  <span class="rn-tent__meta">{t.stay.sleeps} {tn.cap} · <b>{fmt(tn.rate)}</b></span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+
+          <button class="rn-btn rn-btn--ember rn-btn--block" type="submit" data-rn-reserve>{t.stay.reserve}</button>
+
+          <div class="rn-done" data-rn-done hidden role="status">
+            <h2 class="rn-h3">{t.stay.reservedTitle}</h2>
+            <p>{t.stay.reservedBody}</p>
+            <a class="rn-btn rn-btn--ghost rn-btn--sm" href="#/trip">{t.stay.viewTrip}</a>
+          </div>
+        </form>
+
+        <div class="rn-side">
+          <div class="rn-cal" data-rn-cal>
+            <div class="rn-cal__head">
+              <button class="rn-iconbtn" type="button" data-rn-prev aria-label={t.stay.prev}>‹</button>
+              <h2 class="rn-cal__title" data-rn-month aria-live="polite">&nbsp;</h2>
+              <button class="rn-iconbtn" type="button" data-rn-next aria-label={t.stay.next}>›</button>
+            </div>
+            <div class="rn-cal__week" aria-hidden="true">
+              {t.stay.weekdays.map((d) => <span>{d}</span>)}
+            </div>
+            <div class="rn-cal__grid" data-rn-grid role="group" aria-label={t.stay.calTitle}></div>
+            <ul class="rn-legend">
+              <li><i class="rn-sw rn-sw--free"></i>{t.stay.legendFree}</li>
+              <li><i class="rn-sw rn-sw--sold"></i>{t.stay.legendSold}</li>
+              <li><i class="rn-sw rn-sw--picked"></i>{t.stay.legendPicked}</li>
+            </ul>
+            <p class="rn-hint">{t.stay.tipHint}</p>
+          </div>
+
+          <div class="rn-price">
+            <h2 class="rn-h3">{t.stay.breakdown}</h2>
+            <p class="rn-note" data-rn-price-empty>{t.stay.noNights}</p>
+            <div data-rn-price hidden>
+              <ol class="rn-nights" data-rn-nights></ol>
+              <p class="rn-total">
+                <span data-rn-nightcount></span>
+                <b data-rn-total>0</b>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TOURS ================= -->
+    <section class="rn-view" data-view="tours" aria-labelledby="rn-h-tours-p" hidden>
+      <header class="rn-wrap rn-phead">
+        <p class="rn-kicker">{t.tours.kicker}</p>
+        <h1 class="rn-h1" id="rn-h-tours-p" tabindex="-1" data-rn-title>{t.tours.title}</h1>
+        <p class="rn-lede">{t.tours.lede}</p>
+      </header>
+
+      <div class="rn-wrap rn-tourlayout">
+        <div class="rn-tourlist">
+          {tours.map((tr) => (
+            <article class="rn-tour">
+              <div class={ph[`tour-${tr.id}`] ? 'rn-tour__art rn-tour__art--photo' : 'rn-tour__art'}>
+                {ph[`tour-${tr.id}`] ? (
+                  <Photo p={ph[`tour-${tr.id}`]} lang={lang} ar={1} width={240} sizes="120px" />
+                ) : (
+                  <Art name={tourIcon[tr.id]} size={96} />
+                )}
+              </div>
+              <div class="rn-tour__body">
+                <h2 class="rn-h3">{tr.name[lang]}</h2>
+                <p>{tr.desc[lang]}</p>
+                <p class="rn-tour__price">
+                  {fmt(tr.unit)} <span>{tr.unitKey === 'vehicle' ? t.common.perVehicle : t.common.perPerson}</span>
+                </p>
+                <div class="rn-step" role="group" aria-label={`${tr.name[lang]} · ${t.tours.qtyLabel}`}>
+                  <button class="rn-step__btn" type="button" data-rn-dec={tr.id} aria-label={t.tours.stepDown}>−</button>
+                  <input class="rn-step__in" type="number" min="0" max={tr.max} value="0" inputmode="numeric" data-rn-qty={tr.id} aria-label={`${tr.name[lang]}: ${t.tours.qtyLabel}`} />
+                  <button class="rn-step__btn" type="button" data-rn-inc={tr.id} aria-label={t.tours.stepUp}>+</button>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <aside class="rn-sum" aria-labelledby="rn-h-sum">
+          <h2 class="rn-h3" id="rn-h-sum">{t.tours.sumTitle}</h2>
+          <p class="rn-note" data-rn-sum-empty>{t.tours.sumEmpty}</p>
+          <ol class="rn-sumlist" data-rn-sum></ol>
+          <p class="rn-total rn-total--big">
+            <span>{t.trip.totalTitle}</span>
+            <b data-rn-tour-total>0</b>
+          </p>
+          <button class="rn-btn rn-btn--ember rn-btn--block" type="button" data-rn-save-addons>{t.tours.save}</button>
+          <p class="rn-hint">{t.tours.note}</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= STARS ================= -->
+    <section class="rn-view" data-view="stars" aria-labelledby="rn-h-stars" hidden>
+      <header class="rn-wrap rn-phead">
+        <p class="rn-kicker">{t.stars.kicker}</p>
+        <h1 class="rn-h1" id="rn-h-stars" tabindex="-1" data-rn-title>{t.stars.title}</h1>
+        <p class="rn-lede">{t.stars.lede}</p>
+      </header>
+
+      {ph.night && (
+        <div class="rn-wrap">
+          <figure class="rn-band">
+            <Photo p={ph.night} lang={lang} ar={21 / 9} width={1200} sizes="(max-width: 900px) 100vw, 1100px" />
+          </figure>
+        </div>
+      )}
+      <div class="rn-wrap">
+        <form class="rn-starform" data-rn-stars novalidate>
+          <div class="rn-field">
+            <label for="rn-sfrom">{t.stars.fromLabel}</label>
+            <input id="rn-sfrom" class="rn-input" type="date" data-rn-sfrom aria-describedby="rn-serr" />
+          </div>
+          <div class="rn-field">
+            <label for="rn-sto">{t.stars.toLabel}</label>
+            <input id="rn-sto" class="rn-input" type="date" data-rn-sto aria-describedby="rn-serr" />
+          </div>
+          <button class="rn-btn rn-btn--ember" type="submit" data-rn-srun>{t.stars.run}</button>
+        </form>
+        <p class="rn-err rn-err--block" id="rn-serr" data-rn-serr hidden></p>
+
+        <p class="rn-note rn-empty" data-rn-sempty>{t.stars.empty}</p>
+
+        <div class="rn-results" data-rn-results hidden>
+          <h2 class="rn-h2">{t.stars.best}</h2>
+          <p class="rn-hint">{t.stars.bestLede}</p>
+          <div class="rn-bestlist" data-rn-best></div>
+
+          <h2 class="rn-h3 rn-mt">{t.stars.table}</h2>
+          <div class="rn-tablewrap">
+            <table class="rn-table">
+              <thead>
+                <tr>
+                  <th scope="col">{t.stars.colDate}</th>
+                  <th scope="col">{t.stars.colPhase}</th>
+                  <th scope="col">{t.stars.colIllum}</th>
+                  <th scope="col">{t.stars.colScore}</th>
+                </tr>
+              </thead>
+              <tbody data-rn-table></tbody>
+            </table>
+          </div>
+          <p class="rn-hint">{t.stars.tip}</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TRIP ================= -->
+    <section class="rn-view" data-view="trip" aria-labelledby="rn-h-trip" hidden>
+      <header class="rn-wrap rn-phead">
+        <p class="rn-kicker">{t.trip.kicker}</p>
+        <h1 class="rn-h1" id="rn-h-trip" tabindex="-1" data-rn-title>{t.trip.title}</h1>
+        <p class="rn-lede">{t.trip.lede}</p>
+      </header>
+
+      <div class="rn-wrap rn-triplayout">
+        <div>
+          <p class="rn-note rn-empty" data-rn-trip-empty hidden>{t.common.emptyTrip}</p>
+
+          <section class="rn-tripsec" aria-labelledby="rn-h-stays">
+            <div class="rn-sechead rn-sechead--row">
+              <h2 class="rn-h3" id="rn-h-stays">{t.trip.staysTitle}</h2>
+              <a class="rn-link" href="#/stay">{t.trip.addStay}</a>
+            </div>
+            <ul class="rn-cards" data-rn-stays></ul>
+            <p class="rn-note" data-rn-stays-empty hidden>{t.trip.staysEmpty}</p>
+          </section>
+
+          <section class="rn-tripsec" aria-labelledby="rn-h-tript">
+            <div class="rn-sechead rn-sechead--row">
+              <h2 class="rn-h3" id="rn-h-tript">{t.trip.toursTitle}</h2>
+              <a class="rn-link" href="#/tours">{t.trip.addTour}</a>
+            </div>
+            <ul class="rn-cards" data-rn-tours></ul>
+            <p class="rn-note" data-rn-tours-empty hidden>{t.trip.toursEmpty}</p>
+          </section>
+        </div>
+
+        <aside class="rn-sum">
+          <h2 class="rn-h3">{t.trip.totalTitle}</h2>
+          <p class="rn-total rn-total--big"><b data-rn-trip-total>0</b></p>
+          <button class="rn-btn rn-btn--ghost rn-btn--block" type="button" data-rn-clear>{t.common.clearAll}</button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= 404 ================= -->
+    <section class="rn-view rn-missing" data-view="missing" aria-labelledby="rn-h-missing" hidden>
+      <div class="rn-wrap rn-missing__card">
+        <p class="rn-kicker">{t.missing.kicker}</p>
+        <h1 class="rn-h1" id="rn-h-missing" tabindex="-1" data-rn-title>{t.missing.title}</h1>
+        <p class="rn-lede">{t.missing.body}</p>
+        <a class="rn-btn rn-btn--ember" href="#/">{t.missing.cta}</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="rn-foot">
+    <div class="rn-wrap rn-foot__grid">
+      <div>
+        <a class="rn-logo" href="#/" aria-label={t.brand.homeLabel}>
+          <Logo lang={lang} tone="light" size={44} />
+        </a>
+        <p class="rn-foot__tag">{t.footer.tagline}</p>
+      </div>
+      <div>
+        <h2 class="rn-foot__h">{t.footer.addrTitle}</h2>
+        <address class="rn-foot__addr">
+          {t.footer.address.map((a) => <span>{a}</span>)}
+          <span dir="ltr">{t.footer.phone}</span>
+          <span dir="ltr">{t.footer.wa}</span>
+        </address>
+      </div>
+      <div>
+        <h2 class="rn-foot__h">{t.footer.hoursTitle}</h2>
+        <p class="rn-foot__addr"><span>{t.footer.hours}</span></p>
+      </div>
+      <div>
+        <h2 class="rn-foot__h">{t.footer.navTitle}</h2>
+        <ul class="rn-foot__links">
+          {t.nav.items.map((i) => <li><a href={i.href}>{i.label}</a></li>)}
+        </ul>
+      </div>
+    </div>
+    <div class="rn-wrap rn-foot__bar">
+      <p>{t.footer.rights}</p>
+      <a href="#rn-main">{t.footer.top}</a>
+    </div>
+  </footer>
+
+  <div class="rn-toast" data-rn-toast role="status" hidden></div>
+  <p class="rn-sr" aria-live="polite" data-rn-live></p>
+</div>
+
+<script>
+  import {
+    content,
+    tents,
+    tours,
+    type TentId,
+    type TourId,
+  } from './content';
+  import {
+    addDays,
+    cleanAddons,
+    cleanTrip,
+    emptyAddons,
+    fmtDay,
+    isSoldOut,
+    loadKey,
+    localToday,
+    nightCount,
+    newId,
+    parseDay,
+    quote,
+    saveKey,
+    starNights,
+    tourTotal,
+    tripTotal,
+    validateStars,
+    validateStay,
+    type Addons,
+    type StayError,
+  } from './logic';
+
+  const root = document.querySelector<HTMLElement>('[data-rn]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const lang: 'en' | 'ar' = root.dataset.lang === 'ar' ? 'ar' : 'en';
+    const t = content[lang];
+    const loc = lang === 'ar' ? 'ar-JO-u-nu-latn' : 'en-GB';
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const today = localToday();
+
+    const $ = <T extends Element = HTMLElement>(sel: string, scope: ParentNode = root): T | null => scope.querySelector(sel) as T | null;
+    const $$ = <T extends Element = HTMLElement>(sel: string, scope: ParentNode = root): T[] => Array.from(scope.querySelectorAll(sel)) as T[];
+    const el = (tag: string, cls = '', text?: string): HTMLElement => {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text !== undefined) n.textContent = text;
+      return n;
+    };
+    const fmt = (n: number) => `${n} ${t.common.currency}`;
+    const dayLabel = (day: string) => {
+      const ms = parseDay(day);
+      if (ms === null) return day;
+      return new Intl.DateTimeFormat(loc, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(new Date(ms));
+    };
+    const monthName = (y: number, m: number) =>
+      new Intl.DateTimeFormat(loc, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m, 1)));
+
+    /* ---------- live region + toast ---------- */
+    const live = $('[data-rn-live]');
+    const announce = (msg: string) => {
+      if (live) live.textContent = msg;
+    };
+    const toastEl = $<HTMLElement>('[data-rn-toast]');
+    let toastTimer = 0;
+    const toast = (msg: string) => {
+      if (!toastEl) return;
+      toastEl.textContent = msg;
+      toastEl.hidden = false;
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(() => {
+        toastEl.hidden = true;
+      }, 2800);
+      announce(msg);
+    };
+
+    /* ---------- badge ---------- */
+    const badge = $<HTMLElement>('[data-rn-count]');
+    const syncBadge = () => {
+      if (!badge) return;
+      const stays = cleanTrip(loadKey('trip', [])).length;
+      const a = cleanAddons(loadKey('addons', {}));
+      const units = tours.reduce((sum, tr) => sum + a[tr.id], 0);
+      const n = stays + units;
+      badge.textContent = String(n);
+      badge.hidden = n === 0;
+    };
+
+    /* ---------- header + mobile menu ---------- */
+    const head = $<HTMLElement>('[data-rn-head]');
+    const burger = $<HTMLButtonElement>('[data-rn-burger]');
+    const burgerLabel = $('[data-rn-burger-label]');
+    const menu = $<HTMLElement>('[data-rn-menu]');
+    const setMenu = (open: boolean) => {
+      if (!burger || !menu) return;
+      burger.setAttribute('aria-expanded', String(open));
+      menu.hidden = !open;
+      if (burgerLabel) burgerLabel.textContent = open ? t.nav.close : t.nav.menu;
+    };
+    burger?.addEventListener('click', () => setMenu(burger.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && burger?.getAttribute('aria-expanded') === 'true') {
+        setMenu(false);
+        burger.focus();
+      }
+    });
+    window.addEventListener('resize', () => {
+      if (window.innerWidth >= 1040) setMenu(false);
+    });
+    window.addEventListener('scroll', () => head?.classList.toggle('is-scrolled', window.scrollY > 8), { passive: true });
+
+    /* ---------- moon drawing (pure SVG, numbers only) ---------- */
+    const moonSvg = (age: number, illum: number) => {
+      const k = Math.max(0, Math.min(1, illum));
+      const waxing = age < 14.77;
+      const lit = '#f4e6d2';
+      const dark = '#2a3160';
+      const half = waxing ? 'M32 4 A28 28 0 0 1 32 60 Z' : 'M32 4 A28 28 0 0 0 32 60 Z';
+      const rx = (28 * Math.abs(1 - 2 * k)).toFixed(2);
+      const termFill = k < 0.5 ? dark : lit;
+      return `<svg viewBox="0 0 64 64" width="44" height="44" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="28" fill="${dark}"/><path d="${half}" fill="${lit}"/><ellipse cx="32" cy="32" rx="${rx}" ry="28" fill="${termFill}"/></svg>`;
+    };
+
+    /* ---------- STAY ---------- */
+    const fromIn = $<HTMLInputElement>('[data-rn-from]');
+    const toIn = $<HTMLInputElement>('[data-rn-to]');
+    const guestsIn = $<HTMLInputElement>('[data-rn-guests]');
+    const grid = $<HTMLElement>('[data-rn-grid]');
+    const monthLabel = $<HTMLElement>('[data-rn-month]');
+    const nightsEl = $<HTMLOListElement>('[data-rn-nights]');
+    const nightCountEl = $<HTMLElement>('[data-rn-nightcount]');
+    const totalEl = $<HTMLElement>('[data-rn-total]');
+    const priceEmpty = $<HTMLElement>('[data-rn-price-empty]');
+    const priceWrap = $<HTMLElement>('[data-rn-price]');
+    const reserveBtn = $<HTMLButtonElement>('[data-rn-reserve]');
+    const doneBox = $<HTMLElement>('[data-rn-done]');
+    const stayForm = $<HTMLFormElement>('[data-rn-stay]');
+    const tentInputs = $$<HTMLInputElement>('[data-rn-tent]');
+    const todayMs = parseDay(today) ?? Date.now();
+    let calY = new Date(todayMs).getUTCFullYear();
+    let calM = new Date(todayMs).getUTCMonth();
+    const stay: { from: string; to: string; tent: TentId; guests: number } = { from: '', to: '', tent: 'bedouin', guests: 2 };
+
+    if (fromIn) fromIn.min = today;
+    if (toIn) toIn.min = today;
+
+    const errFor = (e: StayError): string => {
+      const E = t.stay.errors;
+      switch (e.code) {
+        case 'fromMissing': return E.fromMissing;
+        case 'fromPast': return E.fromPast;
+        case 'toMissing': return E.toMissing;
+        case 'toOrder': return E.toOrder;
+        case 'tooLong': return E.tooLong;
+        case 'sold': return E.sold(dayLabel(e.day ?? ''));
+        case 'guests': return E.guests(e.cap ?? 2);
+        default: return E.guestsMin;
+      }
+    };
+
+    const setErr = (field: string, msg: string) => {
+      const box = $<HTMLElement>(`[data-rn-err="${field}"]`);
+      if (box) {
+        box.textContent = msg;
+        box.hidden = !msg;
+      }
+      const input = field === 'from' ? fromIn : field === 'to' ? toIn : guestsIn;
+      input?.setAttribute('aria-invalid', msg ? 'true' : 'false');
+    };
+
+    const checkLive = () => {
+      setErr('from', '');
+      setErr('to', '');
+      setErr('guests', '');
+      if (!stay.from || !stay.to) return;
+      const e = validateStay({ ...stay, today });
+      if (!e) return;
+      if (e.field === 'guests') setErr('guests', errFor(e));
+      else if (e.code === 'fromPast') setErr('from', errFor(e));
+      else if (e.field === 'to') setErr('to', errFor(e));
+    };
+
+    const syncInputs = () => {
+      if (fromIn) fromIn.value = stay.from;
+      if (toIn) toIn.value = stay.to;
+      if (guestsIn && document.activeElement !== guestsIn) guestsIn.value = String(stay.guests);
+    };
+
+    const syncTent = () => {
+      tentInputs.forEach((r) => {
+        r.checked = r.value === stay.tent;
+      });
+      const cap = tents.find((x) => x.id === stay.tent)?.cap ?? 2;
+      if (guestsIn) guestsIn.max = String(cap);
+      if (stay.guests > cap) {
+        stay.guests = cap;
+        announce(t.stay.errors.guests(cap));
+      }
+    };
+
+    const renderCal = () => {
+      if (!grid || !monthLabel) return;
+      monthLabel.textContent = monthName(calY, calM);
+      const first = Date.UTC(calY, calM, 1);
+      const days = new Date(Date.UTC(calY, calM + 1, 0)).getUTCDate();
+      const lead = new Date(first).getUTCDay();
+      const nodes: HTMLElement[] = [];
+      for (let i = 0; i < lead; i++) nodes.push(el('span', 'rn-day is-blank'));
+      for (let d = 1; d <= days; d++) {
+        const day = fmtDay(Date.UTC(calY, calM, d));
+        const past = day < today;
+        const sold = !past && isSoldOut(stay.tent, day);
+        const btn = el('button', 'rn-day') as HTMLButtonElement;
+        btn.type = 'button';
+        btn.dataset.day = day;
+        btn.textContent = String(d);
+        if (past) {
+          btn.classList.add('is-past');
+          btn.disabled = true;
+        }
+        if (sold) {
+          btn.classList.add('is-sold');
+          btn.setAttribute('aria-disabled', 'true');
+        }
+        if (stay.from && stay.to && day >= stay.from && day < stay.to) btn.classList.add('is-picked');
+        if (day === stay.from || day === stay.to) btn.classList.add('is-edge');
+        let label = `${dayLabel(day)}, ${sold ? t.common.soldOut : t.common.available}`;
+        if (day === stay.from) label += `, ${t.stay.fromLabel}`;
+        if (day === stay.to) label += `, ${t.stay.toLabel}`;
+        btn.setAttribute('aria-label', label);
+        nodes.push(btn);
+      }
+      grid.replaceChildren(...nodes);
+    };
+
+    const renderPrice = () => {
+      if (!nightsEl || !totalEl || !priceWrap || !priceEmpty) return;
+      const n = stay.from && stay.to ? nightCount(stay.from, stay.to) : 0;
+      priceEmpty.hidden = n > 0;
+      priceWrap.hidden = n <= 0;
+      if (n <= 0) return;
+      const q = quote(stay.tent, stay.from, stay.to);
+      nightsEl.replaceChildren(
+        ...q.nights.map((nt) => {
+          const li = el('li', nt.soldOut ? 'rn-night is-sold' : 'rn-night');
+          const tags = el('span', 'rn-night__tags');
+          tags.append(el('span', 'rn-night__d', dayLabel(nt.day)));
+          if (nt.weekend) tags.append(el('span', 'rn-pill', t.common.weekend));
+          if (nt.soldOut) tags.append(el('span', 'rn-pill rn-pill--sold', t.common.soldOut));
+          li.append(tags, el('span', 'rn-night__r', fmt(nt.rate)));
+          return li;
+        }),
+      );
+      if (nightCountEl) nightCountEl.textContent = `${n} ${n === 1 ? t.common.night : t.common.nights}`;
+      totalEl.textContent = fmt(q.total);
+    };
+
+    const renderStay = () => {
+      renderCal();
+      renderPrice();
+      checkLive();
+    };
+
+    const shiftMonth = (n: number) => {
+      const nowY = new Date(todayMs).getUTCFullYear();
+      const nowM = new Date(todayMs).getUTCMonth();
+      const target = new Date(Date.UTC(calY, calM + n, 1));
+      if (target.getTime() < Date.UTC(nowY, nowM, 1)) return;
+      calY = target.getUTCFullYear();
+      calM = target.getUTCMonth();
+      renderCal();
+    };
+    $('[data-rn-prev]')?.addEventListener('click', () => shiftMonth(-1));
+    $('[data-rn-next]')?.addEventListener('click', () => shiftMonth(1));
+
+    grid?.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-day]');
+      if (!btn || btn.disabled) return;
+      const day = btn.dataset.day ?? '';
+      if (btn.classList.contains('is-sold')) {
+        toast(`${t.common.soldOut}: ${dayLabel(day)}`);
+        return;
+      }
+      if (!stay.from || stay.to) {
+        stay.from = day;
+        stay.to = '';
+      } else if (day > stay.from) {
+        stay.to = day;
+      } else {
+        stay.from = day;
+        stay.to = '';
+      }
+      syncInputs();
+      renderStay();
+    });
+
+    const readInputs = () => {
+      stay.from = fromIn?.value ?? '';
+      stay.to = toIn?.value ?? '';
+      const ms = parseDay(stay.from);
+      if (ms !== null) {
+        calY = new Date(ms).getUTCFullYear();
+        calM = new Date(ms).getUTCMonth();
+      }
+      renderStay();
+    };
+    fromIn?.addEventListener('change', readInputs);
+    toIn?.addEventListener('change', readInputs);
+
+    guestsIn?.addEventListener('input', () => {
+      const v = Math.floor(Number(guestsIn.value));
+      stay.guests = Number.isFinite(v) ? v : 0;
+      renderStay();
+    });
+
+    tentInputs.forEach((r) =>
+      r.addEventListener('change', () => {
+        stay.tent = r.value as TentId;
+        syncTent();
+        renderStay();
+      }),
+    );
+
+    const applyStayParams = (p: URLSearchParams) => {
+      const tent = p.get('tent');
+      if (tent && tents.some((x) => x.id === tent)) stay.tent = tent as TentId;
+      const f = p.get('from');
+      const to = p.get('to');
+      if (f && parseDay(f) !== null) stay.from = f;
+      if (to && parseDay(to) !== null) stay.to = to;
+      const g = Number(p.get('guests'));
+      if (Number.isFinite(g) && g > 0) stay.guests = Math.floor(g);
+      const ms = parseDay(stay.from);
+      if (ms !== null) {
+        calY = new Date(ms).getUTCFullYear();
+        calM = new Date(ms).getUTCMonth();
+      }
+      syncTent();
+      syncInputs();
+      renderStay();
+    };
+
+    stayForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      stay.guests = Math.floor(Number(guestsIn?.value)) || 0;
+      const err = validateStay({ ...stay, today });
+      setErr('from', '');
+      setErr('to', '');
+      setErr('guests', '');
+      if (err) {
+        setErr(err.field, errFor(err));
+        const target = err.field === 'from' ? fromIn : err.field === 'to' ? toIn : guestsIn;
+        target?.focus();
+        announce(errFor(err));
+        return;
+      }
+      if (!reserveBtn) return;
+      reserveBtn.disabled = true;
+      reserveBtn.textContent = t.stay.reserving;
+      announce(t.common.loading);
+      window.setTimeout(() => {
+        const q = quote(stay.tent, stay.from, stay.to);
+        const trip = cleanTrip(loadKey('trip', []));
+        trip.push({ id: newId(), tent: stay.tent, from: stay.from, to: stay.to, guests: stay.guests, nights: q.nights.length, total: q.total });
+        saveKey('trip', trip);
+        reserveBtn.disabled = false;
+        reserveBtn.textContent = t.stay.reserve;
+        if (doneBox) doneBox.hidden = false;
+        syncBadge();
+        toast(t.stay.toast);
+      }, 900);
+    });
+
+    /* ---------- TOURS ---------- */
+    let addons: Addons = cleanAddons(loadKey('addons', {}));
+    const qtyIns = $$<HTMLInputElement>('[data-rn-qty]');
+    const sumList = $<HTMLOListElement>('[data-rn-sum]');
+    const sumTotal = $<HTMLElement>('[data-rn-tour-total]');
+    const sumEmpty = $<HTMLElement>('[data-rn-sum-empty]');
+
+    const renderTours = () => {
+      qtyIns.forEach((i) => {
+        i.value = String(addons[i.dataset.rnQty as TourId] ?? 0);
+      });
+      if (sumList) {
+        const lines = tours
+          .filter((tr) => addons[tr.id] > 0)
+          .map((tr) => {
+            const n = addons[tr.id];
+            const li = el('li', 'rn-sumline');
+            li.append(el('span', '', t.tours.lines(n, tr.name[lang])), el('b', '', fmt(n * tr.unit)));
+            return li;
+          });
+        sumList.replaceChildren(...lines);
+        if (sumEmpty) sumEmpty.hidden = lines.length > 0;
+      }
+      if (sumTotal) sumTotal.textContent = fmt(tourTotal(addons));
+    };
+
+    const setAddon = (id: TourId, v: number) => {
+      const max = tours.find((tr) => tr.id === id)?.max ?? 0;
+      addons = { ...addons, [id]: Math.max(0, Math.min(max, Math.floor(v) || 0)) };
+      saveKey('addons', addons);
+      renderTours();
+      syncBadge();
+    };
+
+    qtyIns.forEach((i) => i.addEventListener('change', () => setAddon(i.dataset.rnQty as TourId, Number(i.value))));
+    $('[data-rn-save-addons]')?.addEventListener('click', () => {
+      saveKey('addons', addons);
+      syncBadge();
+      toast(t.tours.saved);
+    });
+
+    /* ---------- STARS ---------- */
+    const sFrom = $<HTMLInputElement>('[data-rn-sfrom]');
+    const sTo = $<HTMLInputElement>('[data-rn-sto]');
+    const sForm = $<HTMLFormElement>('[data-rn-stars]');
+    const sErr = $<HTMLElement>('[data-rn-serr]');
+    const sRun = $<HTMLButtonElement>('[data-rn-srun]');
+    const sEmptyEl = $<HTMLElement>('[data-rn-sempty]');
+    const sResults = $<HTMLElement>('[data-rn-results]');
+    const bestWrap = $<HTMLElement>('[data-rn-best]');
+    const tableBody = $<HTMLElement>('[data-rn-table]');
+    if (sFrom) sFrom.min = today;
+    if (sTo) sTo.min = today;
+
+    type StarNight = ReturnType<typeof starNights>[number];
+    const cardHtml = (n: StarNight, i: number) => `
+      <article class="rn-best">
+        <span class="rn-best__rank">${i + 1}</span>
+        <span class="rn-moon">${moonSvg(n.moon.age, n.moon.illum)}</span>
+        <h3 class="rn-best__d">${dayLabel(n.day)}</h3>
+        <p class="rn-best__p">${t.stars.phases[n.moon.phase]}</p>
+        <p class="rn-best__s"><b>${n.score}</b><span>/100</span></p>
+        <button type="button" class="rn-btn rn-btn--ghost rn-btn--sm" data-rn-book data-rn-from="${n.day}" data-rn-to="${addDays(n.day, 1)}">${t.stars.bookBest}</button>
+      </article>`;
+    const rowHtml = (n: StarNight) => `
+      <tr>
+        <th scope="row">${dayLabel(n.day)}</th>
+        <td><span class="rn-moon rn-moon--sm">${moonSvg(n.moon.age, n.moon.illum)}</span> ${t.stars.phases[n.moon.phase]}</td>
+        <td>${Math.round(n.moon.illum * 100)}%</td>
+        <td><span class="rn-bar" aria-hidden="true"><i style="width:${n.score}%"></i></span> <b>${n.score}</b></td>
+      </tr>`;
+
+    const planStars = (from: string, to: string, delay: number) => {
+      const code = validateStars(from, to);
+      if (sErr) {
+        sErr.hidden = !code;
+        sErr.textContent = code ? t.stars.errors[code] : '';
+      }
+      if (code) {
+        if (sResults) sResults.hidden = true;
+        if (sEmptyEl) sEmptyEl.hidden = false;
+        return;
+      }
+      const finish = () => {
+        const nights = starNights(from, to);
+        const best = [...nights].sort((a, b) => b.score - a.score || (a.day < b.day ? -1 : 1)).slice(0, 3);
+        if (bestWrap) bestWrap.innerHTML = best.map((n, i) => cardHtml(n, i)).join('');
+        if (tableBody) tableBody.innerHTML = nights.map(rowHtml).join('');
+        if (sResults) sResults.hidden = false;
+        if (sEmptyEl) sEmptyEl.hidden = true;
+        if (sRun) {
+          sRun.disabled = false;
+          sRun.textContent = t.stars.run;
+        }
+        if (best[0]) announce(`${dayLabel(best[0].day)}: ${t.stars.phases[best[0].moon.phase]}, ${best[0].score}/100`);
+      };
+      if (!delay) {
+        finish();
+        return;
+      }
+      if (sRun) {
+        sRun.disabled = true;
+        sRun.textContent = t.stars.running;
+      }
+      announce(t.stars.running);
+      window.setTimeout(finish, delay);
+    };
+
+    sForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      planStars(sFrom?.value ?? '', sTo?.value ?? '', 500);
+    });
+
+    const applyStarParams = (p: URLSearchParams) => {
+      if (sFrom && !sFrom.value) sFrom.value = addDays(today, 1);
+      if (sTo && !sTo.value) sTo.value = addDays(today, 7);
+      const f = p.get('from');
+      const to = p.get('to');
+      if (f && sFrom) sFrom.value = f;
+      if (to && sTo) sTo.value = to;
+      planStars(sFrom?.value ?? '', sTo?.value ?? '', 0);
+    };
+
+    /* ---------- TRIP ---------- */
+    const tripStays = $<HTMLElement>('[data-rn-stays]');
+    const tripTours = $<HTMLElement>('[data-rn-tours]');
+    const tripTotalEl = $<HTMLElement>('[data-rn-trip-total]');
+    const tripEmpty = $<HTMLElement>('[data-rn-trip-empty]');
+    const staysEmpty = $<HTMLElement>('[data-rn-stays-empty]');
+    const toursEmpty = $<HTMLElement>('[data-rn-tours-empty]');
+
+    const renderTrip = () => {
+      const stays = cleanTrip(loadKey('trip', []));
+      addons = cleanAddons(loadKey('addons', {}));
+      const lineItems = tours.filter((tr) => addons[tr.id] > 0);
+
+      if (tripStays) {
+        tripStays.replaceChildren(
+          ...stays.map((s) => {
+            const name = tents.find((x) => x.id === s.tent)?.name[lang] ?? s.tent;
+            const li = el('li', 'rn-card rn-trip-card');
+            const h = el('h3', '', name);
+            const dates = el('p', 'rn-card__dates', `${dayLabel(s.from)} → ${dayLabel(s.to)}`);
+            const meta = el('p', 'rn-card__meta', `${t.trip.nightsLabel(s.nights)} · ${t.trip.guestsLabel(s.guests)}`);
+            const price = el('p', 'rn-card__total', fmt(s.total));
+            const del = el('button', 'rn-btn rn-btn--ghost rn-btn--sm', t.common.remove) as HTMLButtonElement;
+            del.type = 'button';
+            del.dataset.rnDel = s.id;
+            del.setAttribute('aria-label', `${t.common.remove}: ${name}`);
+            li.append(h, dates, price, meta, del);
+            return li;
+          }),
+        );
+      }
+      if (staysEmpty) staysEmpty.hidden = stays.length > 0;
+
+      if (tripTours) {
+        tripTours.replaceChildren(
+          ...lineItems.map((tr) => {
+            const li = el('li', 'rn-card rn-trip-card');
+            li.append(
+              el('h3', '', tr.name[lang]),
+              el('p', 'rn-card__meta', t.tours.lines(addons[tr.id], tr.name[lang])),
+              el('p', 'rn-card__total', fmt(addons[tr.id] * tr.unit)),
+            );
+            return li;
+          }),
+        );
+      }
+      if (toursEmpty) toursEmpty.hidden = lineItems.length > 0;
+
+      if (tripTotalEl) tripTotalEl.textContent = fmt(tripTotal(stays, addons));
+      if (tripEmpty) tripEmpty.hidden = stays.length > 0 || lineItems.length > 0;
+    };
+
+    const removeStay = (id: string) => {
+      const next = cleanTrip(loadKey('trip', [])).filter((s) => s.id !== id);
+      saveKey('trip', next);
+      renderTrip();
+      syncBadge();
+      toast(t.trip.removed);
+    };
+
+    const clearTrip = () => {
+      if (!window.confirm(t.trip.confirmClear)) return;
+      saveKey('trip', []);
+      addons = emptyAddons();
+      saveKey('addons', addons);
+      renderTrip();
+      renderTours();
+      syncBadge();
+      toast(t.trip.cleared);
+    };
+
+    /* ---------- delegated clicks ---------- */
+    root.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement;
+      const step = target.closest<HTMLElement>('[data-rn-inc],[data-rn-dec]');
+      if (step) {
+        const id = (step.dataset.rnInc ?? step.dataset.rnDec ?? '') as TourId;
+        setAddon(id, addons[id] + (step.dataset.rnInc ? 1 : -1));
+        return;
+      }
+      const del = target.closest<HTMLElement>('[data-rn-del]');
+      if (del) {
+        removeStay(del.dataset.rnDel ?? '');
+        return;
+      }
+      if (target.closest('[data-rn-clear]')) {
+        clearTrip();
+        return;
+      }
+      const book = target.closest<HTMLElement>('[data-rn-book]');
+      if (book) {
+        window.location.hash = `#/stay?from=${book.dataset.rnFrom ?? ''}&to=${book.dataset.rnTo ?? ''}`;
+      }
+    });
+
+    /* ---------- ROUTER ---------- */
+    const views = $$<HTMLElement>('[data-view]');
+    const routes = views.map((v) => v.dataset.view ?? '');
+    const parse = () => {
+      const h = window.location.hash;
+      if (h === '' || h === '#' || h === '#/') return { view: 'home', params: new URLSearchParams() };
+      if (!h.startsWith('#/')) return null;
+      const [path, qs] = h.slice(2).split('?');
+      return { view: routes.includes(path) ? path : 'missing', params: new URLSearchParams(qs || '') };
+    };
+
+    let current = '';
+    const route = (first: boolean) => {
+      const r = parse();
+      if (!r) return;
+      setMenu(false);
+      const changed = r.view !== current;
+      current = r.view;
+      views.forEach((v) => {
+        v.hidden = v.dataset.view !== r.view;
+      });
+      $$<HTMLElement>('[data-rn-nav]').forEach((a) => {
+        if (a.dataset.rnNav === r.view) a.setAttribute('aria-current', 'page');
+        else a.removeAttribute('aria-current');
+      });
+      if (r.view === 'stay') applyStayParams(r.params);
+      if (r.view === 'tours') renderTours();
+      if (r.view === 'stars') applyStarParams(r.params);
+      if (r.view === 'trip') renderTrip();
+      if (!first && changed) {
+        window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+        $<HTMLElement>(`[data-view="${r.view}"] [data-rn-title]`)?.focus({ preventScroll: true });
+      }
+    };
+
+    /* ---------- boot ---------- */
+    renderTours();
+    syncTent();
+    syncBadge();
+    window.addEventListener('hashchange', () => route(false));
+    route(true);
+  }
+</script>
+
+<style is:global>
+  :where(.rn a) { color: inherit; }
+</style>
+<style is:global>
+  /* ===== RUM NOMADS: every selector sits under .rn / rn- so nothing leaks into other demos ===== */
+  body:has(.rn) { margin: 0; background: #f4e6d2; }
+
+  .rn {
+    --ink: #1c2140;
+    --ink-2: #2a3160;
+    --sand: #f4e6d2;
+    --sand-2: #ead2b1;
+    --paper: #fbf3e8;
+    --terra: #b8553a;
+    --terra-ink: #a24730;
+    --terra-2: #8f3f29;
+    --ember: #e08a5c;
+    --gold: #e2b25b;
+    --muted: #5d4b43;
+    --line: rgba(28, 33, 64, 0.14);
+    --r: 18px;
+    --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --serif: 'Bodoni Moda', Georgia, 'Times New Roman', serif;
+    --sans: 'Figtree', 'Helvetica Neue', Arial, sans-serif;
+    font-family: var(--sans);
+    color: var(--ink);
+    background: var(--sand);
+    min-height: 100vh;
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .rn[lang='ar'] {
+    --serif: 'Harmattan', 'Bodoni Moda', serif;
+    --sans: 'Rubik', 'Figtree', sans-serif;
+    line-height: 1.8;
+  }
+  .rn *, .rn *::before, .rn *::after { box-sizing: border-box; }
+  .rn img, .rn svg { display: block; max-width: 100%; }
+  .rn :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
+  .rn h1, .rn h2, .rn h3 { font-family: var(--serif); font-weight: 600; line-height: 1.12; margin: 0; letter-spacing: -0.01em; }
+  .rn[lang='ar'] h1, .rn[lang='ar'] h2, .rn[lang='ar'] h3 { letter-spacing: 0; line-height: 1.35; font-weight: 700; }
+  .rn p { margin: 0; }
+  .rn [hidden] { display: none !important; }
+  .rn-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .rn-skip { position: absolute; inset-inline-start: 12px; top: -60px; background: var(--ink); color: var(--sand); padding: 10px 16px; border-radius: 10px; z-index: 50; }
+  .rn-skip:focus { top: 12px; }
+  .rn-wrap { width: min(1180px, 100%); margin-inline: auto; padding-inline: clamp(18px, 4vw, 40px); }
+  .rn-mt { margin-top: 32px; }
+
+  /* ---- header ---- */
+  .rn-head { position: sticky; top: 0; z-index: 30; background: rgba(244, 230, 210, 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid transparent; transition: border-color 0.3s var(--ease); }
+  .rn-head.is-scrolled { border-color: var(--line); }
+  .rn-head__in { width: min(1180px, 100%); margin-inline: auto; padding: 12px clamp(18px, 4vw, 40px); display: flex; align-items: center; gap: 24px; }
+  .rn-logo { text-decoration: none; display: inline-flex; flex: none; }
+  .rn-nav { margin-inline-start: auto; }
+  .rn-nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 6px; }
+  .rn-nav a { display: inline-block; padding: 8px 12px; border-radius: 999px; text-decoration: none; font-size: 15px; font-weight: 600; transition: background 0.25s var(--ease), color 0.25s var(--ease); }
+  .rn-nav a:hover { background: rgba(28, 33, 64, 0.07); }
+  .rn-nav a[aria-current='page'] { background: var(--ink); color: var(--sand); }
+  .rn-head__act { display: flex; align-items: center; gap: 10px; }
+  .rn-trip-link { position: relative; display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); text-decoration: none; transition: transform 0.3s var(--ease); }
+  .rn-trip-link:hover { transform: translateY(-2px); }
+  .rn-badge { position: absolute; top: -4px; inset-inline-end: -4px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--terra); color: #fff; font-size: 12px; font-weight: 700; line-height: 20px; text-align: center; }
+  .rn-head__cta { padding: 10px 18px; }
+  .rn-burger { display: none; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: transparent; cursor: pointer; place-items: center; }
+  .rn-burger__lines { position: relative; width: 18px; height: 12px; display: block; }
+  .rn-burger__lines i { position: absolute; inset-inline-start: 0; width: 100%; height: 2px; background: var(--ink); border-radius: 2px; transition: transform 0.3s var(--ease), opacity 0.3s; }
+  .rn-burger__lines i:nth-child(1) { top: 0; }
+  .rn-burger__lines i:nth-child(2) { top: 5px; }
+  .rn-burger__lines i:nth-child(3) { top: 10px; }
+  .rn-burger[aria-expanded='true'] .rn-burger__lines i:nth-child(1) { transform: translateY(5px) rotate(45deg); }
+  .rn-burger[aria-expanded='true'] .rn-burger__lines i:nth-child(2) { opacity: 0; }
+  .rn-burger[aria-expanded='true'] .rn-burger__lines i:nth-child(3) { transform: translateY(-5px) rotate(-45deg); }
+  .rn-menu { padding: 8px clamp(18px, 4vw, 40px) 24px; border-top: 1px solid var(--line); background: var(--sand); }
+  .rn-menu ul { list-style: none; margin: 0 0 16px; padding: 0; }
+  .rn-menu a:not([class*="rn-btn"]) { display: block; padding: 14px 4px; border-bottom: 1px solid var(--line); text-decoration: none; font-family: var(--serif); font-size: 1.5rem; font-weight: 600; }
+
+  /* ---- buttons ---- */
+  .rn-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 12px 24px; border-radius: 999px; border: 1.5px solid transparent; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; transition: transform 0.25s var(--ease), background 0.25s var(--ease), color 0.25s, box-shadow 0.25s; }
+  .rn-btn:hover { transform: translateY(-2px); }
+  .rn-btn:active { transform: translateY(0); }
+  .rn-btn:disabled { opacity: 0.6; cursor: progress; transform: none; }
+  .rn-btn--ember { background: var(--terra); color: #fff; box-shadow: 0 12px 24px -14px rgba(143, 63, 41, 0.9); }
+  .rn-btn--ember:hover { background: var(--terra-2); }
+  .rn-btn--ghost { background: transparent; color: var(--ink); border-color: var(--ink); }
+  .rn-btn--ghost:hover { background: var(--ink); color: var(--sand); }
+  .rn-btn--block { width: 100%; }
+  .rn-btn--sm { min-height: 40px; padding: 8px 16px; font-size: 15px; }
+  .rn-link { color: var(--terra-ink); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+
+  /* ---- type ---- */
+  .rn-kicker { font-size: 13px; font-weight: 700; letter-spacing: 0.22em; text-transform: uppercase; color: var(--terra-ink); margin-bottom: 14px; }
+  .rn[lang='ar'] .rn-kicker { letter-spacing: 0; font-size: 15px; }
+  .rn-h1 { font-size: clamp(2.4rem, 5vw, 3.8rem); }
+  .rn-h2 { font-size: clamp(1.8rem, 3.2vw, 2.4rem); }
+  .rn-h3 { font-size: 1.35rem; }
+  .rn-lede { font-size: 1.12rem; color: var(--muted); max-width: 60ch; margin-top: 16px; }
+  .rn-note { color: var(--muted); font-size: 15px; }
+  .rn-hint { color: var(--muted); font-size: 14px; margin-top: 12px; }
+  .rn-err { color: #9b2c1b; font-size: 14px; font-weight: 600; margin-top: 6px; }
+  .rn-err--block { margin-top: 14px; }
+
+  /* ---- home hero ---- */
+  .rn-hero { position: relative; overflow: hidden; }
+  .rn-hero__grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(28px, 5vw, 64px); align-items: center; padding-block: clamp(48px, 8vw, 96px); }
+  .rn-hero__title { font-size: clamp(2.8rem, 7vw, 5.4rem); font-weight: 500; }
+  .rn-hero__l { display: block; }
+  .rn-hero__l--em { font-style: italic; color: var(--terra-ink); }
+  .rn[lang='ar'] .rn-hero__l--em { font-style: normal; }
+  .rn-hero__title .rn-hero__l { animation: rn-rise 0.9s var(--ease) both; }
+  .rn-hero__title .rn-hero__l--em { animation-delay: 0.12s; }
+  .rn-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+  .rn-note { margin-top: 22px; max-width: 52ch; }
+  .rn-hero__art { border-radius: 28px; overflow: hidden; box-shadow: 0 40px 70px -40px rgba(28, 33, 64, 0.7); animation: rn-float 9s ease-in-out infinite; }
+  .rn-art { width: auto; height: auto; }
+  .rn-art--hero { width: 100%; height: auto; aspect-ratio: 640 / 520; }
+  .rn-statsband { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 8px; }
+  .rn-stat { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); padding: 22px; display: grid; gap: 4px; }
+  .rn-stat b { font-family: var(--serif); font-size: 2.4rem; color: var(--terra-ink); line-height: 1; }
+  .rn-stat span { color: var(--muted); font-size: 15px; }
+
+  .rn-section { padding-block: clamp(56px, 8vw, 96px); }
+  .rn-sechead { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 24px; margin-bottom: 28px; }
+  .rn-sechead p { color: var(--muted); max-width: 52ch; }
+  .rn-sechead--row { margin-bottom: 14px; }
+  .rn-how { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; counter-reset: none; }
+  .rn-how__item { padding: 28px; border-top: 2px solid var(--ink); background: var(--paper); border-radius: 0 0 var(--r) var(--r); }
+  .rn-how__n { font-family: var(--serif); color: var(--terra-ink); font-size: 1.4rem; font-weight: 700; }
+  .rn-how__item h3 { margin: 12px 0 8px; font-size: 1.3rem; }
+  .rn-how__item p { color: var(--muted); }
+
+  .rn-grid { display: grid; gap: 18px; }
+  .rn-grid--4 { grid-template-columns: repeat(4, 1fr); }
+  .rn-grid--3 { grid-template-columns: repeat(3, 1fr); }
+  .rn-card { display: flex; flex-direction: column; gap: 8px; padding: 22px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); color: inherit; transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease), border-color 0.35s; }
+  .rn-card--link { text-decoration: none; }
+  .rn-card--link:hover { transform: translateY(-5px); box-shadow: 0 26px 40px -28px rgba(28, 33, 64, 0.6); border-color: var(--ink); }
+  .rn-card h3 { font-size: 1.25rem; margin-top: 6px; }
+  .rn-card p { color: var(--muted); font-size: 15px; }
+  .rn-card__art { display: grid; place-items: center; height: 104px; border-radius: 14px; background: linear-gradient(180deg, var(--sand-2), var(--sand)); }
+  .rn-card__art .rn-art { transition: transform 0.5s var(--ease); }
+  .rn-card--link:hover .rn-card__art .rn-art { transform: translateY(-4px) scale(1.04); }
+  .rn-card__art--photo { display: block; position: relative; height: auto; aspect-ratio: 4 / 3; padding: 0; overflow: hidden; margin: -22px -22px 6px; border-radius: calc(var(--r) - 1px) calc(var(--r) - 1px) 0 0; background: var(--sand-2); }
+  .rn-card__art--photo .dp, .rn-tent__art--photo .dp, .rn-tour__art--photo .dp, .rn-hero__art--photo .dp, .rn-band .dp { position: absolute; inset: 0; }
+  .rn-tent--photo .rn-tent__card { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'art' 'name' 'desc' 'meta'; padding: 10px; }
+  .rn-tent__art--photo { position: relative; display: block; aspect-ratio: 16 / 10; border-radius: 12px; overflow: hidden; background: var(--sand-2); }
+  .rn-tour__art--photo { position: relative; overflow: hidden; padding: 0; }
+  .rn-hero__art--photo { position: relative; aspect-ratio: 640 / 520; }
+  .rn-band { position: relative; margin: 0 0 28px; aspect-ratio: 21 / 9; border-radius: 24px; overflow: hidden; background: var(--ink); }
+  @media (max-width: 560px) { .rn-band { aspect-ratio: 4 / 3; } }
+  .rn-card__meta { margin-top: auto; font-weight: 700; color: var(--terra-ink); font-size: 15px; }
+
+  .rn-quote { padding-block: 40px 96px; }
+  .rn-quote blockquote { margin: 0; padding: clamp(28px, 5vw, 56px); background: var(--ink); color: var(--sand); border-radius: 28px; }
+  .rn-quote p { font-family: var(--serif); font-size: clamp(1.4rem, 2.6vw, 2rem); line-height: 1.4; }
+  .rn-quote footer { margin-top: 18px; color: var(--gold); font-weight: 700; }
+
+  /* ---- page heads ---- */
+  .rn-phead { padding-block: clamp(40px, 7vw, 72px) 24px; }
+  .rn-stay, .rn-tourlayout, .rn-triplayout { display: grid; gap: 28px; padding-bottom: 80px; }
+  .rn-stay { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .rn-tourlayout { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; }
+  .rn-triplayout { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; }
+
+  /* ---- stay form ---- */
+  .rn-form { display: grid; gap: 18px; background: var(--paper); border: 1px solid var(--line); border-radius: 24px; padding: clamp(20px, 3vw, 32px); }
+  .rn-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .rn-field { display: grid; gap: 6px; }
+  .rn-field label { font-weight: 700; font-size: 15px; }
+  .rn-input { width: 100%; min-height: 50px; padding: 10px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: #fff; font: inherit; color: var(--ink); transition: border-color 0.25s, box-shadow 0.25s; }
+  .rn-input--sm { width: 120px; }
+  .rn-input:focus { border-color: var(--ink); box-shadow: 0 0 0 4px rgba(224, 138, 92, 0.3); outline: none; }
+  .rn-input[aria-invalid='true'] { border-color: #9b2c1b; }
+  .rn-tents { border: 0; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .rn-tents legend { font-weight: 700; font-size: 15px; margin-bottom: 10px; padding: 0; }
+  .rn-tent { position: relative; display: block; cursor: pointer; }
+  .rn-tent input { position: absolute; opacity: 0; inset-inline-start: 0; top: 0; width: 1px; height: 1px; }
+  .rn-tent__card { display: grid; grid-template-columns: 64px 1fr; grid-template-areas: 'art name' 'art desc' 'meta meta'; gap: 2px 16px; align-items: center; padding: 14px; border-radius: 16px; border: 1.5px solid var(--line); background: #fff; transition: border-color 0.25s, transform 0.3s var(--ease), box-shadow 0.3s; }
+  .rn-tent:hover .rn-tent__card { transform: translateY(-2px); }
+  .rn-tent input:checked + .rn-tent__card { border-color: var(--ink); box-shadow: 0 0 0 3px var(--gold) inset; background: #fffdf8; }
+  .rn-tent input:focus-visible + .rn-tent__card { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .rn-tent__art { grid-area: art; }
+  .rn-tent__name { grid-area: name; font-weight: 700; }
+  .rn-tent__desc { grid-area: desc; color: var(--muted); font-size: 14px; line-height: 1.45; }
+  .rn-tent__meta { grid-area: meta; font-size: 14px; color: var(--muted); margin-top: 6px; }
+  .rn-tent__meta b { color: var(--terra-ink); }
+  .rn-done { padding: 20px; border-radius: 18px; background: var(--ink); color: var(--sand); display: grid; gap: 10px; justify-items: start; animation: rn-rise 0.5s var(--ease) both; }
+  .rn-done p { color: #d8ccbc; }
+  .rn-done .rn-btn--ghost { color: var(--sand); border-color: var(--sand); }
+  .rn-done .rn-btn--ghost:hover { background: var(--sand); color: var(--ink); }
+
+  /* ---- calendar + price ---- */
+  .rn-side { display: grid; gap: 20px; position: sticky; top: 96px; }
+  .rn-cal { background: var(--paper); border: 1px solid var(--line); border-radius: 24px; padding: 20px; }
+  .rn-cal__head { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 8px; margin-bottom: 12px; }
+  .rn-cal__title { text-align: center; font-size: 1.3rem; }
+  .rn-iconbtn { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: #fff; font-size: 22px; line-height: 1; cursor: pointer; transition: background 0.25s, transform 0.25s var(--ease); }
+  .rn-iconbtn:hover { background: var(--ink); color: var(--sand); transform: scale(1.06); }
+  .rn-cal__week, .rn-cal__grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+  .rn-cal__week span { text-align: center; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; color: var(--muted); padding-bottom: 6px; }
+  .rn-day { position: relative; aspect-ratio: 1; border-radius: 12px; border: 1px solid transparent; background: #fff; font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; color: var(--ink); transition: transform 0.2s var(--ease), background 0.2s; }
+  .rn-day:hover:not(:disabled) { transform: scale(1.08); border-color: var(--ink); }
+  .rn-day.is-blank { background: transparent; pointer-events: none; }
+  .rn-day.is-past { background: transparent; color: rgba(28, 33, 64, 0.3); cursor: not-allowed; }
+  .rn-day.is-sold { background: repeating-linear-gradient(135deg, #f6e4d8 0 6px, #fbf0e9 6px 12px); color: var(--terra-2); text-decoration: line-through; cursor: not-allowed; }
+  .rn-day.is-picked { background: #f2d3b6; }
+  .rn-day.is-edge { background: var(--ink); color: var(--sand); }
+  .rn-legend { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 13px; color: var(--muted); }
+  .rn-legend li { display: inline-flex; align-items: center; gap: 6px; }
+  .rn-sw { width: 14px; height: 14px; border-radius: 4px; display: inline-block; border: 1px solid var(--line); }
+  .rn-sw--free { background: #fff; }
+  .rn-sw--sold { background: repeating-linear-gradient(135deg, #f6e4d8 0 3px, #fbf0e9 3px 6px); }
+  .rn-sw--picked { background: #f2d3b6; }
+  .rn-price { background: var(--ink); color: var(--sand); border-radius: 24px; padding: clamp(20px, 3vw, 28px); }
+  .rn-price .rn-note { color: #c9bca9; }
+  .rn-price .rn-h3 { margin-bottom: 14px; }
+  .rn-nights { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .rn-night { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(244, 230, 210, 0.14); animation: rn-rise 0.4s var(--ease) both; }
+  .rn-night.is-sold .rn-night__d { text-decoration: line-through; opacity: 0.7; }
+  .rn-night__tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .rn-night__r { font-weight: 700; white-space: nowrap; }
+  .rn-pill { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--gold); color: var(--ink); }
+  .rn-pill--sold { background: var(--terra); color: #fff; }
+  .rn-total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 16px; font-size: 15px; }
+  .rn-total b { font-family: var(--serif); font-size: 1.6rem; }
+  .rn-price .rn-total { color: #c9bca9; }
+  .rn-price .rn-total b { color: var(--gold); }
+  .rn-total--big b { font-size: 2.1rem; color: var(--terra-ink); }
+  .rn-total--big { font-size: 16px; }
+
+  /* ---- tours ---- */
+  .rn-tourlist { display: grid; gap: 18px; }
+  .rn-tour { display: grid; grid-template-columns: 120px 1fr; gap: 20px; align-items: center; padding: 20px; background: var(--paper); border: 1px solid var(--line); border-radius: 24px; transition: transform 0.35s var(--ease), box-shadow 0.35s; }
+  .rn-tour:hover { transform: translateX(4px); box-shadow: 0 24px 40px -30px rgba(28, 33, 64, 0.7); }
+  .rn[lang='ar'] .rn-tour:hover { transform: translateX(-4px); }
+  .rn-tour__art { display: grid; place-items: center; width: 120px; height: 120px; border-radius: 22px; background: linear-gradient(180deg, var(--sand-2), var(--sand)); }
+  .rn-tour__body p { color: var(--muted); font-size: 15px; margin-top: 6px; }
+  .rn-tour__price { margin-top: 10px; font-weight: 700; color: var(--terra-ink); }
+  .rn-tour__price span { color: var(--muted); font-weight: 600; font-size: 14px; }
+  .rn-step { display: inline-flex; align-items: center; gap: 0; margin-top: 14px; border: 1.5px solid var(--line); border-radius: 999px; overflow: hidden; background: #fff; }
+  .rn-step__btn { width: 46px; height: 44px; border: 0; background: transparent; font: inherit; font-size: 22px; cursor: pointer; color: var(--ink); transition: background 0.2s; }
+  .rn-step__btn:hover { background: var(--sand-2); }
+  .rn-step__in { width: 60px; height: 44px; border: 0; border-inline: 1px solid var(--line); text-align: center; font: inherit; font-weight: 700; color: var(--ink); -moz-appearance: textfield; }
+  .rn-step__in::-webkit-outer-spin-button, .rn-step__in::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .rn-sum { position: sticky; top: 96px; display: grid; gap: 14px; align-content: start; background: var(--paper); border: 1px solid var(--line); border-radius: 24px; padding: clamp(20px, 3vw, 28px); }
+  .rn-sumlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .rn-sumline { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 8px; border-bottom: 1px dashed var(--line); animation: rn-rise 0.35s var(--ease) both; }
+  .rn-sumline b { white-space: nowrap; }
+
+  /* ---- stars ---- */
+  .rn-starform { display: flex; flex-wrap: wrap; align-items: end; gap: 14px; background: var(--paper); border: 1px solid var(--line); border-radius: 24px; padding: 20px; }
+  .rn-starform .rn-field { flex: 1 1 200px; }
+  .rn-empty { padding: 28px 0; }
+  .rn-results { padding-block: 24px 80px; animation: rn-rise 0.5s var(--ease) both; }
+  .rn-bestlist { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 18px; }
+  .rn-best { position: relative; display: grid; justify-items: center; text-align: center; gap: 8px; padding: 26px 20px 22px; background: var(--ink); color: var(--sand); border-radius: 24px; overflow: hidden; }
+  .rn-best::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 0%, rgba(226, 178, 91, 0.25), transparent 60%); pointer-events: none; }
+  .rn-best__rank { position: absolute; inset-inline-start: 16px; top: 14px; font-family: var(--serif); color: var(--gold); font-size: 1.3rem; font-weight: 700; }
+  .rn-best__d { font-size: 1.25rem; }
+  .rn-best__p { color: #d8ccbc; font-size: 15px; }
+  .rn-best__s { font-size: 14px; color: var(--gold); }
+  .rn-best__s b { font-family: var(--serif); font-size: 2.2rem; color: var(--sand); }
+  .rn-best .rn-btn { margin-top: 6px; position: relative; }
+  .rn-best .rn-btn--ghost { color: var(--sand); border-color: var(--sand); }
+  .rn-best .rn-btn--ghost:hover { background: var(--sand); color: var(--ink); }
+  .rn-moon { display: inline-grid; width: 60px; height: 60px; place-items: center; animation: rn-rise 0.6s var(--ease) both; }
+  .rn-moon--sm { width: 44px; height: 44px; vertical-align: middle; margin-inline-end: 6px; }
+  .rn-moon svg { width: 100%; height: 100%; }
+  .rn-tablewrap { overflow-x: auto; border-radius: 18px; border: 1px solid var(--line); background: var(--paper); margin-top: 12px; }
+  .rn-table { width: 100%; border-collapse: collapse; min-width: 520px; font-size: 15px; }
+  .rn-table th, .rn-table td { padding: 12px 16px; text-align: start; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  .rn-table thead th { font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+  .rn-table tbody th { font-weight: 700; }
+  .rn-bar { display: inline-block; width: 120px; height: 8px; border-radius: 999px; background: var(--sand-2); overflow: hidden; vertical-align: middle; margin-inline-end: 8px; }
+  .rn-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--terra), var(--gold)); border-radius: 999px; transition: width 0.6s var(--ease); }
+
+  /* ---- trip ---- */
+  .rn-tripsec { display: grid; gap: 8px; margin-bottom: 36px; }
+  .rn-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+  .rn-trip-card { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 16px; padding: 20px; }
+  .rn-trip-card h3 { grid-column: 1 / -1; font-size: 1.25rem; }
+  .rn-card__dates { font-weight: 700; }
+  .rn-card__total { font-family: var(--serif); font-size: 1.4rem; color: var(--terra-ink); text-align: end; }
+  .rn-trip-card .rn-btn { justify-self: end; }
+  .rn-trip-card .rn-card__meta { margin-top: 0; }
+
+  /* ---- 404 + footer ---- */
+  .rn-missing { padding-block: clamp(72px, 12vw, 140px); }
+  .rn-missing__card { display: grid; gap: 16px; justify-items: start; }
+  .rn-foot { background: var(--ink); color: var(--sand); padding-top: 64px; }
+  .rn-foot__grid { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 32px; padding-bottom: 40px; }
+  .rn-foot__tag { margin-top: 16px; color: #c9bca9; max-width: 36ch; font-size: 15px; }
+  .rn-foot__h { font-family: var(--sans); font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold); margin-bottom: 12px; font-weight: 700; }
+  .rn[lang='ar'] .rn-foot__h { letter-spacing: 0; font-size: 15px; }
+  .rn-foot__addr { display: grid; gap: 6px; font-style: normal; color: #d8ccbc; font-size: 15px; }
+  .rn-foot__links { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .rn-foot__links a { color: #d8ccbc; text-decoration: none; }
+  .rn-foot__links a:hover { color: var(--gold); }
+  .rn-foot__bar { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding-block: 22px; border-top: 1px solid rgba(244, 230, 210, 0.14); color: #a79a88; font-size: 14px; }
+  .rn-foot__bar a { color: var(--gold); }
+
+  /* ---- toast ---- */
+  .rn-toast { position: fixed; inset-inline: 0; bottom: 24px; margin-inline: auto; width: max-content; max-width: calc(100% - 32px); padding: 14px 22px; border-radius: 999px; background: var(--ink); color: var(--sand); font-weight: 700; box-shadow: 0 18px 40px -18px rgba(28, 33, 64, 0.8); z-index: 60; animation: rn-toast 0.4s var(--ease) both; }
+  @keyframes rn-toast { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes rn-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes rn-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+  /* ---- responsive ---- */
+  @media (max-width: 1100px) {
+    .rn-nav { display: none; }
+    .rn-burger { display: grid; }
+    .rn-head__cta { display: none; }
+    .rn-grid--4 { grid-template-columns: repeat(2, 1fr); }
+    .rn-foot__grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 900px) {
+    .rn-hero__grid, .rn-stay, .rn-tourlayout, .rn-triplayout { grid-template-columns: 1fr; }
+    .rn-side, .rn-sum { position: static; }
+    .rn-how, .rn-bestlist { grid-template-columns: 1fr; }
+    .rn-grid--3 { grid-template-columns: 1fr; }
+    .rn-hero__art { order: -1; }
+  }
+  @media (max-width: 560px) {
+    .rn { font-size: 16px; }
+    .rn-statsband { grid-template-columns: 1fr; }
+    .rn-dates { grid-template-columns: 1fr; }
+    .rn-grid--4 { grid-template-columns: 1fr; }
+    .rn-tour { grid-template-columns: 1fr; }
+    .rn-tour__art { width: 100%; height: 100px; }
+    .rn-foot__grid { grid-template-columns: 1fr; }
+    .rn-cal__week, .rn-cal__grid { gap: 4px; }
+    .rn-day { font-size: 14px; border-radius: 10px; }
+    .rn-head__in { gap: 12px; }
+    .rn-logo { margin-inline-end: auto; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rn *, .rn *::before, .rn *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+</style>

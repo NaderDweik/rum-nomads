@@ -1,0 +1,71 @@
+---
+import { mark } from './mark';
+
+interface Props {
+  lang: 'en' | 'ar';
+  tone?: 'default' | 'light';
+  size?: number;
+}
+
+const { lang, tone = 'default', size = 40 } = Astro.props;
+const isAr = lang === 'ar';
+const name = isAr ? 'رم' : 'Rum';
+const sub = isAr ? 'نوماد' : 'Nomads';
+---
+
+<span class:list={['rn-brandlogo', tone === 'light' && 'is-light', isAr && 'is-ar']} style={`--bl-size:${size}px`}>
+  <span class="rn-brandlogo__mark" aria-hidden="true" set:html={mark} />
+  <span class="rn-brandlogo__type">
+    <span class="rn-brandlogo__name">{name}</span>
+    <span class="rn-brandlogo__sub">{sub}</span>
+  </span>
+</span>
+
+<style>
+  .rn-brandlogo {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--bl-size) * 0.24);
+    line-height: 1;
+    color: #1c2140;
+  }
+  .rn-brandlogo__mark {
+    display: block;
+    flex: none;
+    width: var(--bl-size);
+    height: var(--bl-size);
+  }
+  .rn-brandlogo__mark :global(svg) { display: block; width: 100%; height: 100%; }
+  .rn-brandlogo__type { display: grid; row-gap: calc(var(--bl-size) * 0.08); }
+  .rn-brandlogo__name {
+    font-family: 'Bodoni Moda', Georgia, serif;
+    font-style: italic;
+    font-weight: 700;
+    font-size: calc(var(--bl-size) * 0.6);
+    letter-spacing: 0.01em;
+  }
+  .rn-brandlogo__sub {
+    font-family: 'Figtree', 'Helvetica Neue', sans-serif;
+    font-weight: 600;
+    font-size: calc(var(--bl-size) * 0.2);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: #a24730;
+    white-space: nowrap;
+  }
+  .rn-brandlogo.is-light { color: #f4e6d2; --mk-tile: #f4e6d2; --mk-rock3: #8f3f29; }
+  .rn-brandlogo.is-light .rn-brandlogo__sub { color: #e2b25b; }
+  .rn-brandlogo.is-ar .rn-brandlogo__name {
+    font-family: 'Harmattan', 'Bodoni Moda', serif;
+    font-style: normal;
+    font-weight: 700;
+    font-size: calc(var(--bl-size) * 0.7);
+  }
+  .rn-brandlogo.is-ar .rn-brandlogo__sub {
+    font-family: 'Rubik', 'Figtree', sans-serif;
+    font-weight: 600;
+    font-size: calc(var(--bl-size) * 0.26);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+</style>
