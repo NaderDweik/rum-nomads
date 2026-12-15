@@ -49,6 +49,7 @@ export const meta: DemoMeta = {
       'Reminders for the team to send, written in each guest\'s language',
       'Guest cards for the team with history and notes',
       'An activity log of every change at the staff desk',
+      'Reports for the team with a spreadsheet download',
     ],
     ar: [
       'إقامة ليلة بليلة مع أسعار نهاية الأسبوع',
@@ -81,6 +82,7 @@ export const meta: DemoMeta = {
       'رسائل تذكير جاهزة للإرسال بلغة كل ضيف',
       'بطاقات الضيوف للفريق مع السجل والملاحظات',
       'سجل لكل تغيير يتم من مكتب الفريق',
+      'تقارير للفريق مع تنزيل جدول بيانات',
     ],
   },
   views: ['', 'stay', 'tours', 'stars', 'trip', 'packing', 'sky', 'tents', 'sun', 'split', 'itinerary', 'phrases', 'weather', 'map', 'currency', 'comfort', 'offline', 'privacy', 'cancel', 'postcard', 'recap', 'sessions', 'manage', 'desk'],
