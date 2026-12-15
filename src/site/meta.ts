@@ -25,6 +25,7 @@ export const meta: DemoMeta = {
       'Stargazing planner using real moon phases',
       'Saved “My trip” itinerary',
       'Packing list by season, nights and tours',
+      'Sky map of the real stars over the desert',
     ],
     ar: [
       'إقامة ليلة بليلة مع أسعار نهاية الأسبوع',
@@ -33,12 +34,13 @@ export const meta: DemoMeta = {
       'مخطط نجوم يحسب أطوار القمر الحقيقية',
       'خطة «رحلتي» محفوظة',
       'قائمة تعبئة حسب الفصل والليالي والجولات',
+      'خريطة للنجوم الحقيقية فوق الصحراء',
     ],
   },
-  views: ['', 'stay', 'tours', 'stars', 'trip', 'packing'],
+  views: ['', 'stay', 'tours', 'stars', 'trip', 'packing', 'sky'],
   pages: {
-    en: ['Home', 'Stay', 'Tours', 'Stargazing', 'My trip', 'Packing list'],
-    ar: ['الرئيسية', 'الإقامة', 'الجولات', 'مراقبة النجوم', 'رحلتي', 'قائمة التعبئة'],
+    en: ['Home', 'Stay', 'Tours', 'Stargazing', 'My trip', 'Packing list', 'Sky map'],
+    ar: ['الرئيسية', 'الإقامة', 'الجولات', 'مراقبة النجوم', 'رحلتي', 'قائمة التعبئة', 'خريطة السماء'],
   },
   palette: [
     { name: { en: 'Night indigo', ar: 'نيلي الليل' }, hex: '#1c2140' },

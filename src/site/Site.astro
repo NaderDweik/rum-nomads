@@ -6,6 +6,8 @@ import Photo from '../Photo.astro';
 import { photosFor } from '../photo';
 import PackingList from '../features/packing-list/PackingList.astro';
 import { en as packEn, ar as packAr } from '../features/packing-list/strings';
+import StarMap from '../features/star-map/StarMap.astro';
+import { en as skyEn, ar as skyAr } from '../features/star-map/strings';
 
 interface Props { lang: 'en' | 'ar'; }
 const { lang } = Astro.props;
@@ -16,6 +18,7 @@ const tourIcon: Record<TourId, 'jeep' | 'camel' | 'balloon'> = { jeep: 'jeep', c
 const tentIcon = (id: TentId) => (id === 'dome' ? 'dome' : 'tent');
 const ph = photosFor('rum-nomads');
 const packT = isAr ? packAr : packEn;
+const skyT = isAr ? skyAr : skyEn;
 ---
 
 <div class="rn" data-rn data-lang={lang} lang={lang} dir={isAr ? 'rtl' : 'ltr'}>
@@ -327,6 +330,7 @@ const packT = isAr ? packAr : packEn;
           </div>
           <button class="rn-btn rn-btn--ember" type="submit" data-rn-srun>{t.stars.run}</button>
         </form>
+        <p class="rn-mt"><a class="rn-btn rn-btn--ghost" href="#/sky">{skyT.openFromStars}</a></p>
         <p class="rn-err rn-err--block" id="rn-serr" data-rn-serr hidden></p>
 
         <p class="rn-note rn-empty" data-rn-sempty>{t.stars.empty}</p>
@@ -398,6 +402,9 @@ const packT = isAr ? packAr : packEn;
     <!-- ================= PACKING LIST ================= -->
     <PackingList lang={lang} />
 
+    <!-- ================= SKY MAP ================= -->
+    <StarMap lang={lang} />
+
     <!-- ================= 404 ================= -->
     <section class="rn-view rn-missing" data-view="missing" aria-labelledby="rn-h-missing" hidden>
       <div class="rn-wrap rn-missing__card">
@@ -435,6 +442,7 @@ const packT = isAr ? packAr : packEn;
         <ul class="rn-foot__links">
           {t.nav.items.map((i) => <li><a href={i.href}>{i.label}</a></li>)}
           <li><a href="#/packing">{packT.link}</a></li>
+          <li><a href="#/sky">{skyT.link}</a></li>
         </ul>
       </div>
     </div>
