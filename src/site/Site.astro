@@ -4,6 +4,8 @@ import Logo from './Logo.astro';
 import Art from './Art.astro';
 import Photo from '../Photo.astro';
 import { photosFor } from '../photo';
+import PackingList from '../features/packing-list/PackingList.astro';
+import { en as packEn, ar as packAr } from '../features/packing-list/strings';
 
 interface Props { lang: 'en' | 'ar'; }
 const { lang } = Astro.props;
@@ -13,6 +15,7 @@ const fmt = (n: number) => `${n} ${t.common.currency}`;
 const tourIcon: Record<TourId, 'jeep' | 'camel' | 'balloon'> = { jeep: 'jeep', camel: 'camel', balloon: 'balloon' };
 const tentIcon = (id: TentId) => (id === 'dome' ? 'dome' : 'tent');
 const ph = photosFor('rum-nomads');
+const packT = isAr ? packAr : packEn;
 ---
 
 <div class="rn" data-rn data-lang={lang} lang={lang} dir={isAr ? 'rtl' : 'ltr'}>
@@ -386,10 +389,14 @@ const ph = photosFor('rum-nomads');
         <aside class="rn-sum">
           <h2 class="rn-h3">{t.trip.totalTitle}</h2>
           <p class="rn-total rn-total--big"><b data-rn-trip-total>0</b></p>
+          <a class="rn-link" href="#/packing">{packT.link}</a>
           <button class="rn-btn rn-btn--ghost rn-btn--block" type="button" data-rn-clear>{t.common.clearAll}</button>
         </aside>
       </div>
     </section>
+
+    <!-- ================= PACKING LIST ================= -->
+    <PackingList lang={lang} />
 
     <!-- ================= 404 ================= -->
     <section class="rn-view rn-missing" data-view="missing" aria-labelledby="rn-h-missing" hidden>
@@ -427,6 +434,7 @@ const ph = photosFor('rum-nomads');
         <h2 class="rn-foot__h">{t.footer.navTitle}</h2>
         <ul class="rn-foot__links">
           {t.nav.items.map((i) => <li><a href={i.href}>{i.label}</a></li>)}
+          <li><a href="#/packing">{packT.link}</a></li>
         </ul>
       </div>
     </div>
