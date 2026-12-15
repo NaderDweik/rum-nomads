@@ -1,0 +1,243 @@
+---
+// Star postcard (#/postcard): the real sky of a chosen night, a short message, and a PNG to download.
+import type { Lang } from '../../types';
+import { en, ar } from './strings';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+const hours = Array.from({ length: 24 }, (_, h) => String(h).padStart(2, '0'));
+---
+
+<section class="rn-view kt-view pc" data-view="postcard" aria-labelledby="pc-h" hidden>
+  <div class="rn-wrap" data-pc-root data-copy={JSON.stringify(s)}>
+    <p class="rn-kicker">{s.kicker}</p>
+    <h1 class="rn-h1" id="pc-h" tabindex="-1" data-rn-title>{s.title}</h1>
+    <p class="kt-lead">{s.lead}</p>
+
+    <div class="pc-grid">
+      <form class="pc-form kt-card" data-pc-form novalidate>
+        <div class="kt-field">
+          <label for="pc-date">{s.dateLabel}</label>
+          <input class="rn-input" id="pc-date" type="date" data-pc-date aria-describedby="pc-err" />
+        </div>
+        <div class="kt-field">
+          <label for="pc-hour">{s.hourLabel}</label>
+          <select class="rn-input" id="pc-hour" data-pc-hour>
+            {hours.map((h) => <option value={h}>{h}:00</option>)}
+          </select>
+        </div>
+        <p class="rn-err" id="pc-err" data-pc-err hidden>{s.invalidDate}</p>
+        <div class="kt-field">
+          <label for="pc-msg">{s.messageLabel}</label>
+          <textarea id="pc-msg" rows="4" maxlength="140" placeholder={s.messagePlaceholder} aria-describedby="pc-count" data-pc-msg>{s.messageDefault}</textarea>
+          <span class="pc-count" id="pc-count" data-pc-count></span>
+        </div>
+        <button class="rn-btn rn-btn--ember" type="button" data-pc-dl>{s.download}</button>
+      </form>
+
+      <figure class="pc-figure">
+        <canvas class="pc-canvas" width="1200" height="800" role="img" aria-label={s.preview(0, '')} data-pc-canvas></canvas>
+        <figcaption class="pc-status" aria-live="polite" data-pc-status></figcaption>
+      </figure>
+    </div>
+    <p class="rn-note">{s.note}</p>
+  </div>
+</section>
+
+<style is:global>
+  .pc .pc-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: clamp(20px, 3vw, 36px); align-items: start; margin-bottom: 24px; }
+  .pc .pc-form { display: grid; gap: 2px; }
+  .pc .pc-form .kt-field { margin-bottom: 14px; }
+  .pc .pc-form textarea { box-sizing: border-box; width: 100%; min-height: 110px; padding: 10px 12px; font: inherit; color: inherit; background: var(--field); border: 1px solid var(--line); border-radius: 12px; resize: vertical; }
+  .pc .pc-form textarea:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+  .pc .pc-count { display: block; margin-top: 6px; font-size: 14px; color: var(--muted); }
+  .pc .pc-form .rn-btn { justify-self: start; }
+  .pc .pc-figure { margin: 0; min-width: 0; }
+  .pc .pc-canvas { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; border-radius: 14px; border: 1px solid var(--line); background: var(--panel-dark); }
+  .pc .pc-status { margin-top: 10px; font-weight: 600; }
+  @media (max-width: 760px) { .pc .pc-grid { grid-template-columns: minmax(0, 1fr); } }
+</style>
+
+<script>
+  import { en, ar } from './strings';
+  import { cleanMessage, CARD_H, CARD_W, layoutFor, wrap } from './logic';
+  import { EVENING_HOUR, LINES, isDaylight, placeLabels, project, skyAt, tonight } from '../star-map/logic';
+
+  const root = document.querySelector<HTMLElement>('[data-pc-root]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const isAr = root.closest<HTMLElement>('[data-rn]')?.dataset.lang === 'ar';
+    const s = isAr ? ar : en;
+    const lay = layoutFor(isAr ? 'ar' : 'en');
+    const q = <T extends HTMLElement>(n: string) => root.querySelector<T>(`[${n}]`)!;
+    const dateIn = q<HTMLInputElement>('data-pc-date');
+    const hourIn = q<HTMLSelectElement>('data-pc-hour');
+    const msgIn = q<HTMLTextAreaElement>('data-pc-msg');
+    const count = q('data-pc-count');
+    const err = q('data-pc-err');
+    const status = q('data-pc-status');
+    const canvas = q<HTMLCanvasElement>('data-pc-canvas');
+    const dl = q<HTMLButtonElement>('data-pc-dl');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const serif = isAr ? '"Harmattan", "Bodoni Moda", serif' : '"Bodoni Moda", Georgia, serif';
+    const sans = isAr ? '"Rubik", "Figtree", sans-serif' : '"Figtree", "Helvetica Neue", Arial, sans-serif';
+    const first = tonight(Date.now());
+    dateIn.value = first.day;
+    hourIn.value = String(first.hour).padStart(2, '0');
+    if (!hourIn.value) hourIn.value = String(EVENING_HOUR);
+
+    let ready = false;
+    const paint = () => {
+      const day = dateIn.value;
+      const hour = Number(hourIn.value);
+      const msg = cleanMessage(msgIn.value);
+      count.textContent = s.count(msg.length, 140);
+      const sky = /^\d{4}-\d{2}-\d{2}$/.test(day) ? skyAt(day, hour) : null;
+      err.hidden = sky !== null;
+      dateIn.setAttribute('aria-invalid', sky === null ? 'true' : 'false');
+      if (!sky || !ready) return;
+
+      const when = `${day} ${String(hour).padStart(2, '0')}:00`;
+      const up = sky.filter((x) => x.visible);
+      const { sky: disc, textX, rtl } = lay;
+      const k = disc.r / 195;
+      const at = (p: { x: number; y: number }) => ({ x: disc.cx - disc.r + p.x * k, y: disc.cy - disc.r + p.y * k });
+
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, CARD_W, CARD_H);
+      // Sky gradient down to the desert, then two dune lines.
+      const g = ctx.createLinearGradient(0, 0, 0, CARD_H);
+      g.addColorStop(0, '#1c2140');
+      g.addColorStop(0.6, '#3b2a4a');
+      g.addColorStop(1, '#b8553a');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, CARD_W, CARD_H);
+      const dune = (fill: string, y: number, amp: number) => {
+        ctx.beginPath();
+        ctx.moveTo(0, CARD_H);
+        ctx.lineTo(0, y);
+        for (let x = 0; x <= CARD_W; x += 40) ctx.lineTo(x, y - amp * Math.sin(x / 170 + y));
+        ctx.lineTo(CARD_W, CARD_H);
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+      };
+      dune('#5b3340', 690, 26);
+      dune('#2a1b2a', 730, 18);
+
+      // The chart: disc, a dashed ring, the constellation lines, stars and their names.
+      ctx.beginPath();
+      ctx.arc(disc.cx, disc.cy, disc.r, 0, Math.PI * 2);
+      ctx.fillStyle = '#131831';
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#b8553a';
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(disc.cx, disc.cy, disc.r / 2, 0, Math.PI * 2);
+      ctx.setLineDash([6, 9]);
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = 'rgba(244, 230, 210, 0.25)';
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const byId = new Map(sky.map((x) => [x.id, x]));
+      ctx.strokeStyle = 'rgba(226, 178, 91, 0.6)';
+      ctx.lineWidth = 1.6;
+      ctx.lineCap = 'round';
+      for (const [a, b] of LINES) {
+        const sa = byId.get(a);
+        const sb = byId.get(b);
+        if (!sa || !sb || !sa.visible || !sb.visible) continue;
+        const pa = project(sa.alt, sa.az, 195);
+        const pb = project(sb.alt, sb.az, 195);
+        if (!pa || !pb) continue;
+        const A = at(pa);
+        const B = at(pb);
+        ctx.beginPath();
+        ctx.moveTo(A.x, A.y);
+        ctx.lineTo(B.x, B.y);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#f4e6d2';
+      for (const st of up) {
+        const p = project(st.alt, st.az, 195);
+        if (!p) continue;
+        const P = at(p);
+        const rr = Math.min(6, Math.max(1.2, 1.2 + (2 - st.mag) * 0.9)) * k;
+        ctx.beginPath();
+        ctx.arc(P.x, P.y, rr, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      const labelled = (st: { en?: string; ar?: string }) => (st.en && st.ar ? (isAr ? st.ar : st.en) : null);
+      const tags = [...up].sort((a, b) => a.mag - b.mag).flatMap((st) => {
+        const p = project(st.alt, st.az, 195);
+        const name = labelled(st);
+        return p && name ? [{ ...p, name }] : [];
+      });
+      ctx.font = `600 ${Math.round(15 * k)}px ${sans}`;
+      ctx.direction = 'ltr';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#e2b25b';
+      placeLabels(tags).forEach((spot, i) => {
+        if (!spot) return;
+        const P = at(spot);
+        ctx.textAlign = spot.end ? 'right' : 'left';
+        ctx.fillText(tags[i].name, P.x, P.y);
+      });
+
+      // Card text: kicker, message, the night, and a note. Right-aligned when the page is Arabic.
+      ctx.direction = rtl ? 'rtl' : 'ltr';
+      ctx.textAlign = rtl ? 'right' : 'left';
+      ctx.fillStyle = '#e2b25b';
+      ctx.font = `600 26px ${sans}`;
+      ctx.fillText(s.cardKicker, textX, 110);
+      ctx.fillStyle = '#f4e6d2';
+      ctx.font = `600 58px ${serif}`;
+      const lines = wrap(msg || " ", 500, (t) => ctx.measureText(t).width, 5);
+      lines.forEach((line, i) => ctx.fillText(line, textX, 230 + i * 74));
+      ctx.font = `400 26px ${sans}`;
+      ctx.globalAlpha = 0.9;
+      ctx.fillText(s.cardWhen(when), textX, CARD_H - 150);
+      ctx.fillText(s.cardCount(up.length), textX, CARD_H - 112);
+      ctx.globalAlpha = 0.7;
+      ctx.font = `400 20px ${sans}`;
+      ctx.fillText(s.cardNote, textX, CARD_H - 70);
+      ctx.globalAlpha = 0.5;
+      ctx.strokeStyle = '#f4e6d2';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(28, 28, CARD_W - 56, CARD_H - 56);
+      ctx.globalAlpha = 1;
+
+      canvas.setAttribute('aria-label', s.preview(up.length, when));
+      status.textContent = up.length > 0 ? s.preview(up.length, when) : s.none;
+      if (isDaylight(day, hour)) status.textContent = s.daylight;
+    };
+
+    dateIn.addEventListener('input', paint);
+    hourIn.addEventListener('change', paint);
+    msgIn.addEventListener('input', paint);
+    dl.addEventListener('click', () => {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateIn.value) || !skyAt(dateIn.value, Number(hourIn.value))) { err.hidden = false; dateIn.focus(); return; }
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `rum-nomads-postcard-${dateIn.value}-${hourIn.value}.png`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }, 'image/png');
+    });
+
+    // Draw only once the fonts are in, so the words are set in the page's own type.
+    const fontsReady = document.fonts?.ready ?? Promise.resolve();
+    Promise.all([
+      document.fonts?.load(`58px ${serif}`).catch(() => null),
+      document.fonts?.load(`26px ${sans}`).catch(() => null),
+    ]).then(() => fontsReady).then(() => { ready = true; paint(); });
+  }
+</script>
