@@ -1,0 +1,170 @@
+---
+// Cancellation view (#/cancel): sample terms on a timeline, the refund for the saved trip on a chosen day, and a darker moon date.
+import type { Lang } from '../../types';
+import { content } from '../../site/content';
+import { en, ar } from './strings';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+const jod = content[lang].common.currency;
+// Far end first: the first band starts at 45 days before check-in, the last one ends at check-in.
+const bands = [
+  { grow: 15, pct: 100, tone: 'a' },
+  { grow: 16, pct: 50, tone: 'b' },
+  { grow: 7, pct: 25, tone: 'c' },
+  { grow: 7, pct: 0, tone: 'd' },
+];
+---
+
+<section class="rn-view kt-view cx" data-view="cancel" aria-labelledby="kt-h-cancel" hidden>
+  <div class="rn-wrap" data-cx-root data-copy={JSON.stringify(s)} data-jod={jod}>
+    <p class="rn-kicker">{s.kicker}</p>
+    <h1 class="rn-h1" id="kt-h-cancel" tabindex="-1" data-rn-title>{s.title}</h1>
+    <p class="kt-lead">{s.lead}</p>
+    <p class="cx-sample" data-cx-sample hidden>{s.sample}</p>
+
+    <section class="kt-card cx-plan" aria-labelledby="cx-h-timeline">
+      <h2 id="cx-h-timeline">{s.timelineTitle}</h2>
+      <div class="cx-track" aria-hidden="true">
+        {bands.map((b) => (
+          <div class={`cx-band cx-band--${b.tone}`} style={`flex-grow: ${b.grow}`}><span>{b.pct}%</span></div>
+        ))}
+        <span class="cx-pin" data-cx-pin><span data-cx-pin-t></span></span>
+      </div>
+      <ol class="cx-legend">
+        {s.bands.map((b) => <li>{b}</li>)}
+      </ol>
+      <div class="cx-pick">
+        <label class="kt-field">{s.cancelOn}<input type="date" data-cx-day required /></label>
+      </div>
+    </section>
+
+    <div class="kt-grid">
+      <section class="kt-card" aria-labelledby="cx-h-trip">
+        <h2 id="cx-h-trip">{s.bookingTitle}</h2>
+        <dl class="cx-facts">
+          <div><dt>{s.checkIn}</dt><dd data-cx-in></dd></div>
+          <div><dt>{s.checkOut}</dt><dd data-cx-out></dd></div>
+          <div><dt>{s.nights}</dt><dd data-cx-nights></dd></div>
+          <div><dt>{s.daysLeft}</dt><dd data-cx-left></dd></div>
+          <div><dt>{s.total}</dt><dd data-cx-total></dd></div>
+        </dl>
+      </section>
+
+      <section class="kt-card" aria-labelledby="cx-h-refund">
+        <h2 id="cx-h-refund">{s.refundTitle}</h2>
+        <p class="cx-big" data-cx-refund-amount aria-live="polite"></p>
+        <p data-cx-refund-text aria-live="polite"></p>
+        <p class="cx-note">{s.tourNote}</p>
+      </section>
+
+      <section class="kt-card" aria-labelledby="cx-h-moon">
+        <h2 id="cx-h-moon">{s.moonTitle}</h2>
+        <p data-cx-moon-text></p>
+        <p><a class="rn-btn rn-btn--ghost" href="#/stay" data-cx-moon-link hidden>{s.moonLink}</a></p>
+      </section>
+    </div>
+    <p class="cx-note">{s.note}</p>
+  </div>
+</section>
+
+<style is:global>
+  .cx .cx-sample { margin: 0 0 18px; padding: 10px 14px; border-radius: 12px; border: 1px dashed currentColor; font-weight: 600; }
+  .cx .cx-plan { margin-bottom: 24px; }
+  .cx .cx-track { position: relative; display: flex; height: 56px; margin-block: 46px 0; border-radius: 14px; }
+  .cx .cx-band { display: flex; align-items: center; justify-content: center; flex-basis: 0; min-width: 0; font-weight: 700; font-size: 15px; color: var(--ink); }
+  .cx .cx-band:first-child { border-start-start-radius: 14px; border-end-start-radius: 14px; }
+  .cx .cx-band:last-of-type { border-start-end-radius: 14px; border-end-end-radius: 14px; }
+  .cx .cx-band > span { padding: 3px 10px; border-radius: 999px; background: var(--paper); color: var(--ink); }
+  .cx .cx-band--a { background: color-mix(in srgb, var(--gold) 42%, var(--paper)); }
+  .cx .cx-band--b { background: color-mix(in srgb, var(--gold) 70%, var(--paper)); }
+  .cx .cx-band--c { background: color-mix(in srgb, var(--ember) 62%, var(--paper)); }
+  .cx .cx-band--d { background: color-mix(in srgb, var(--terra) 55%, var(--paper)); }
+  .cx .cx-pin { position: absolute; top: -40px; bottom: -8px; inset-inline-end: calc(var(--at, 0) * 1% - 1px); width: 2px; background: var(--ink); pointer-events: none; }
+  .cx .cx-pin::before { content: ''; position: absolute; top: 0; inset-inline-start: -5px; width: 12px; height: 12px; border-radius: 50%; background: var(--ink); }
+  .cx .cx-pin > span { position: absolute; bottom: calc(100% + 6px); inset-inline-end: -4px; white-space: nowrap; font-size: 14px; font-weight: 700; background: var(--paper); padding: 2px 8px; border-radius: 8px; }
+  .cx .cx-legend { list-style: none; margin: 18px 0 0; padding: 0; display: grid; gap: 4px; font-size: 15px; }
+  .cx .cx-pick { margin-top: 18px; max-width: 320px; }
+  .cx .cx-facts { display: grid; gap: 0; margin: 0; }
+  .cx .cx-facts > div { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .cx .cx-facts dt { color: var(--muted); }
+  .cx .cx-facts dd { margin: 0; font-weight: 700; text-align: end; }
+  .cx .cx-big { font-family: var(--serif); font-size: clamp(2rem, 6vw, 2.8rem); font-weight: 600; line-height: 1.1; margin-bottom: 8px; }
+  .cx .cx-note { color: var(--muted); font-size: 15px; }
+  @media (prefers-reduced-motion: no-preference) { .cx .cx-band { transition: flex-grow 0.3s var(--ease); } }
+</style>
+
+<script>
+  import { cleanAddons, cleanTrip, localToday, loadKey, parseDay } from '../../site/logic';
+  import { cleanSettings, formatMoney } from '../currency/logic';
+  import { bookingOf, darkerDates, daysUntil, refundAmount, refundPercent, sampleBooking, SCALE_DAYS, type Booking } from './logic';
+  import type { en } from './strings';
+
+  const root = document.querySelector<HTMLElement>('[data-cx-root]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const s = JSON.parse(root.dataset.copy ?? '{}') as typeof en;
+    const jod = root.dataset.jod ?? 'JOD';
+    const isAr = root.closest('[lang]')?.getAttribute('lang') === 'ar';
+    const locale = isAr ? 'ar-u-nu-latn' : 'en-GB';
+    const q = <T extends HTMLElement>(n: string) => root.querySelector<T>(`[${n}]`)!;
+    const day = q<HTMLInputElement>('data-cx-day');
+    const pin = q('data-cx-pin');
+    const moonLink = q<HTMLAnchorElement>('data-cx-moon-link');
+
+    const date = (d: string) => {
+      const t = parseDay(d);
+      return t === null ? d : new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).format(t);
+    };
+    const money = (n: number) => formatMoney(n, cleanSettings(loadKey<unknown>('currency', null)), jod);
+    const fill = (text: string, vars: Record<string, string>) => Object.entries(vars).reduce((x, [k, v]) => x.replace(`{${k}}`, v), text);
+
+    const booking = (): { b: Booking; sample: boolean } => {
+      const saved = bookingOf(cleanTrip(loadKey<unknown>('trip', [])), cleanAddons(loadKey<unknown>('addons', {})));
+      return saved ? { b: saved, sample: false } : { b: sampleBooking(localToday()), sample: true };
+    };
+
+    const paint = () => {
+      const today = localToday();
+      const { b, sample } = booking();
+      q('data-cx-sample').hidden = !sample;
+      day.min = today;
+      if (!day.value || day.value < today) day.value = today;
+      const left = daysUntil(b.checkIn, day.value);
+      const pct = refundPercent(left);
+      const amount = refundAmount(b.total, left);
+
+      pin.style.setProperty('--at', String(Math.min(Math.max(left, 0), SCALE_DAYS) / SCALE_DAYS * 100));
+      const pinText = left > SCALE_DAYS ? s.pinFar : left < 0 ? s.pinPast : fill(s.pinText, { n: String(left) });
+      q('data-cx-pin-t').textContent = pinText;
+
+      q('data-cx-in').textContent = date(b.checkIn);
+      q('data-cx-out').textContent = date(b.checkOut);
+      q('data-cx-nights').textContent = String(b.nights);
+      q('data-cx-left').textContent = left < 0 ? s.pinPast : String(left);
+      q('data-cx-total').textContent = money(b.total);
+
+      q('data-cx-refund-amount').textContent = money(amount);
+      q('data-cx-refund-text').textContent = amount > 0
+        ? fill(s.refund, { amount: money(amount), total: money(b.total), percent: String(pct) })
+        : s.noRefund;
+
+      const alt = darkerDates(b.checkIn, b.checkOut, today, b.tent);
+      const moon = q('data-cx-moon-text');
+      if (alt) {
+        moon.textContent = fill(s.moonText, { from: date(alt.from), to: date(alt.to), gain: String(alt.gain) });
+        moonLink.hidden = false;
+        moonLink.href = `#/stay?tent=${encodeURIComponent(b.tent)}&from=${alt.from}&to=${alt.to}`;
+      } else {
+        moon.textContent = s.moonNone;
+        moonLink.hidden = true;
+      }
+    };
+
+    day.addEventListener('change', paint);
+    window.addEventListener('hashchange', () => { if (location.hash.startsWith('#/cancel')) paint(); });
+    window.addEventListener('rn:currency', paint);
+    paint();
+  }
+</script>
