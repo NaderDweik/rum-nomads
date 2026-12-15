@@ -97,7 +97,7 @@ export function jordanNow(nowMs: number): { day: string; hour: number } {
 }
 
 /** Altitude above the horizon and azimuth (degrees from north, towards east) of a star. */
-export function altAz(ra: number, dec: number, jd: number, lat = OBSERVER.lat, lon = OBSERVER.lon): { alt: number; az: number } {
+export function altAz(ra: number, dec: number, jd: number, lat: number = OBSERVER.lat, lon: number = OBSERVER.lon): { alt: number; az: number } {
   const lst = norm360(gmstDeg(jd) + lon);
   const H = rad(norm360(lst - ra));
   const phi = rad(lat);
