@@ -1,0 +1,43 @@
+import type { Code, ForeignCode } from './logic';
+
+export const en = {
+  link: 'Currency',
+  openFromTrip: 'Show prices in another currency',
+  kicker: 'Currency',
+  title: 'See every price in your currency.',
+  lede: 'Choose JOD, USD, EUR or SAR. Every price on the site changes, including your trip total and the cost splitter. Totals that are saved stay in JOD.',
+  pickLegend: 'Show prices in',
+  names: { JOD: 'Jordanian dinar (JOD)', USD: 'US dollar (USD)', EUR: 'Euro (EUR)', SAR: 'Saudi riyal (SAR)' } as Record<Code, string>,
+  ratesTitle: 'Rates for 1 JOD',
+  rateLabel: (c: ForeignCode) => `${c} for 1 JOD`,
+  rateHint: 'These are editable examples, not live rates. The dinar is pegged at about 1 JOD = 1.41 USD. Change a rate to match the one you expect.',
+  saveRates: 'Save rates',
+  resetRates: 'Use the example rates',
+  errRate: (c: ForeignCode) => `Enter the ${c} rate for 1 JOD: a number from 0.01 to 100, with up to four decimals.`,
+  saved: 'Rates saved. Prices are updated.',
+  reset: 'Example rates restored. Prices are updated.',
+  chosen: (c: Code) => `Prices now show in ${c}.`,
+  paidIn: (jod: string) => `You pay in dinars: ${jod}.`,
+  payNote: 'Payment is always in Jordanian dinars (JOD). Other currencies are for reference only, and converted amounts are rounded to whole units.',
+};
+
+export const ar: typeof en = {
+  link: 'العملة',
+  openFromTrip: 'أظهري الأسعار بعملة أخرى',
+  kicker: 'العملة',
+  title: 'اعرفي كل سعر بعملتك.',
+  lede: 'اختاري الدينار أو الدولار أو اليورو أو الريال السعودي. تتغير كل الأسعار في الموقع، بما فيها مجموع رحلتك وقسمة التكاليف. المجاميع المحفوظة تبقى بالدينار.',
+  pickLegend: 'عملة عرض الأسعار',
+  names: { JOD: 'الدينار الأردني (JOD)', USD: 'الدولار الأمريكي (USD)', EUR: 'اليورو (EUR)', SAR: 'الريال السعودي (SAR)' } as Record<Code, string>,
+  ratesTitle: 'أسعار الصرف لدينار واحد',
+  rateLabel: (c: ForeignCode) => `${c} لكل دينار واحد`,
+  rateHint: 'هذه أسعار تقديرية قابلة للتعديل، وليست أسعار صرف حية. الدينار مربوط بالدولار بسعر نحو 1 دينار = 1.41 دولار. غيّري السعر ليطابق ما تتوقعينه.',
+  saveRates: 'حفظ أسعار الصرف',
+  resetRates: 'استعادة أسعار الصرف التقديرية',
+  errRate: (c: ForeignCode) => `أدخلي سعر ${c} لدينار واحد: رقم من 0.01 إلى 100، بأربع خانات عشرية كحد أقصى.`,
+  saved: 'تم حفظ أسعار الصرف وتحديث الأسعار.',
+  reset: 'تمت استعادة أسعار الصرف التقديرية وتحديث الأسعار.',
+  chosen: (c: Code) => `تظهر الأسعار الآن بعملة ${c}.`,
+  paidIn: (jod: string) => `المبلغ المدفوع بالدينار: ${jod}.`,
+  payNote: 'الدفع دائماً بالدينار الأردني (JOD). العملات الأخرى للاطلاع فقط، والمبالغ المحوّلة مقرّبة إلى وحدات كاملة.',
+};
