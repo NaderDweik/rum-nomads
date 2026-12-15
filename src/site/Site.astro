@@ -1,4 +1,6 @@
 ---
+import SiteTools from '../features/site-tools/SiteTools.astro';
+import ComfortSettings from '../features/comfort-settings/ComfortSettings.astro';
 import { content, tents, tours, type TentId, type TourId } from './content';
 import Logo from './Logo.astro';
 import Art from './Art.astro';
@@ -464,6 +466,7 @@ const mapT = isAr ? mapAr : mapEn;
     <StarMap lang={lang} />
 
     <!-- ================= 404 ================= -->
+    <ComfortSettings lang={lang} />
     <section class="rn-view rn-missing" data-view="missing" aria-labelledby="rn-h-missing" hidden>
       <div class="rn-wrap rn-missing__card">
         <p class="rn-kicker">{t.missing.kicker}</p>
@@ -516,6 +519,7 @@ const mapT = isAr ? mapAr : mapEn;
       <p>{t.footer.rights}</p>
       <a href="#rn-main">{t.footer.top}</a>
     </div>
+    <SiteTools lang={lang} />
   </footer>
 
   <div class="rn-toast" data-rn-toast role="status" hidden></div>
