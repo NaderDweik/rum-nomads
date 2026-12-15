@@ -1,0 +1,149 @@
+---
+// Phrasebook view (#/phrases): short Arabic phrases with meaning and when to say them. Saved phrases stay on this device.
+import { en, ar } from './strings';
+import { CATS } from './logic';
+interface Props { lang: 'en' | 'ar'; }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+---
+
+<section class="rn-view" data-view="phrases" aria-labelledby="rn-h-phrases" hidden>
+  <header class="rn-wrap rn-phead">
+    <p class="rn-kicker">{s.kicker}</p>
+    <h1 class="rn-h1" id="rn-h-phrases" tabindex="-1" data-rn-title>{s.title}</h1>
+    <p class="rn-lede">{s.lede}</p>
+  </header>
+
+  <div class="rn-wrap rn-pb" data-pb>
+    <form class="rn-pb__search" role="search" data-pb-form>
+      <div class="rn-field">
+        <label for="rn-pb-q">{s.searchLabel}</label>
+        <input class="rn-input" id="rn-pb-q" type="search" maxlength="40" autocomplete="off" aria-describedby="rn-pb-hint" data-pb-q />
+        <p class="rn-hint" id="rn-pb-hint">{s.searchHint}</p>
+      </div>
+    </form>
+
+    <div class="rn-pb__bar">
+      <div class="rn-pb__chips" role="group" aria-label={s.catsLabel} data-pb-cats>
+        <button class="rn-pb__chip" type="button" aria-pressed="true" data-pb-cat="all">{s.all}</button>
+        {CATS.map((c) => <button class="rn-pb__chip" type="button" aria-pressed="false" data-pb-cat={c}>{s.cats[c]}</button>)}
+      </div>
+      <button class="rn-btn rn-btn--ghost rn-btn--sm" type="button" aria-pressed="false" data-pb-saved>{s.savedOnly}</button>
+    </div>
+
+    <p class="rn-note" aria-live="polite" data-pb-count></p>
+    <p class="rn-note" data-pb-empty hidden></p>
+    <ul class="rn-pb__list" data-pb-list></ul>
+    <p class="rn-note rn-pb__note">{s.note}</p>
+  </div>
+</section>
+
+<script>
+  import { en, ar } from './strings';
+  import { loadKey, saveKey } from '../../site/logic';
+  import { PHRASES, cleanQuery, cleanSaved, filterPhrases, toggleSaved, type Cat, type Phrase } from './logic';
+
+  const KEY = 'phrases';
+  const host = document.querySelector<HTMLElement>('[data-pb]');
+  if (host) init(host);
+
+  function init(host: HTMLElement) {
+    const lang = host.closest<HTMLElement>('[data-rn]')?.dataset.lang === 'ar' ? 'ar' : 'en';
+    const s = lang === 'ar' ? ar : en;
+
+    const $ = <T extends HTMLElement = HTMLElement>(sel: string) => host.querySelector<T>(sel);
+    const qIn = $<HTMLInputElement>('[data-pb-q]');
+    const form = $<HTMLFormElement>('[data-pb-form]');
+    const savedBtn = $<HTMLButtonElement>('[data-pb-saved]');
+    const countEl = $('[data-pb-count]');
+    const emptyEl = $('[data-pb-empty]');
+    const listEl = $<HTMLElement>('[data-pb-list]');
+    const catBtns = Array.from(host.querySelectorAll<HTMLButtonElement>('[data-pb-cat]'));
+    if (!qIn || !form || !savedBtn || !countEl || !emptyEl || !listEl || !catBtns.length) return;
+
+    const el = (tag: string, cls = '', text?: string): HTMLElement => {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text !== undefined) n.textContent = text;
+      return n;
+    };
+
+    let cat: Cat | 'all' = 'all';
+    let savedOnly = false;
+    let saved: string[] = cleanSaved(loadKey<unknown>(KEY, []));
+    const savedSet = () => new Set(saved);
+
+    const card = (p: Phrase, isSaved: boolean): HTMLElement => {
+      const li = el('li', 'rn-pb__item');
+      const ar = el('p', 'rn-pb__ar', p.ar);
+      ar.lang = 'ar';
+      ar.dir = 'rtl';
+      li.append(ar);
+      if (lang === 'en') li.append(el('p', 'rn-pb__roman', p.roman));
+      const meaning = el('p', 'rn-pb__line');
+      meaning.append(el('b', '', `${s.meaningLabel}: `), document.createTextNode(lang === 'ar' ? p.arMeaning : p.en));
+      const when = el('p', 'rn-pb__line');
+      when.append(el('b', '', `${s.whenLabel}: `), document.createTextNode(lang === 'ar' ? p.arWhen : p.enWhen));
+      const btn = el('button', 'rn-btn rn-btn--ghost rn-btn--sm rn-pb__save', isSaved ? s.saved : s.save) as HTMLButtonElement;
+      btn.type = 'button';
+      btn.setAttribute('aria-pressed', String(isSaved));
+      btn.setAttribute('aria-label', isSaved ? s.unsaveLabel(p.ar) : s.saveLabel(p.ar));
+      btn.dataset.pbId = p.id;
+      li.append(meaning, when, btn);
+      return li;
+    };
+
+    const render = () => {
+      const set = savedSet();
+      const list = filterPhrases(PHRASES, { cat, query: cleanQuery(qIn.value), savedOnly }, set);
+      listEl.replaceChildren(...list.map((p) => card(p, set.has(p.id))));
+      countEl.textContent = s.count(list.length);
+      emptyEl.textContent = savedOnly && list.length === 0 ? s.emptySaved : s.empty;
+      emptyEl.hidden = list.length > 0;
+    };
+
+    qIn.addEventListener('input', render);
+    form.addEventListener('submit', (e) => e.preventDefault());
+
+    catBtns.forEach((b) => {
+      b.addEventListener('click', () => {
+        cat = (b.dataset.pbCat ?? 'all') as Cat | 'all';
+        catBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        render();
+      });
+    });
+
+    savedBtn.addEventListener('click', () => {
+      savedOnly = !savedOnly;
+      savedBtn.setAttribute('aria-pressed', String(savedOnly));
+      render();
+    });
+
+    listEl.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-pb-id]');
+      if (!btn?.dataset.pbId) return;
+      saved = toggleSaved(saved, btn.dataset.pbId);
+      saveKey(KEY, saved);
+      render();
+    });
+
+    render();
+  }
+</script>
+
+<style is:global>
+  .rn-pb { display: grid; gap: 22px; padding-bottom: 80px; }
+  .rn-pb__search { max-width: 560px; }
+  .rn-pb__bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+  .rn-pb__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .rn-pb__chip { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--field); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+  .rn-pb__chip:hover { background: var(--hover); }
+  .rn-pb__chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .rn-pb__list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 18px; }
+  .rn-pb__item { display: grid; align-content: start; gap: 8px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); padding: clamp(18px, 3vw, 24px); min-width: 0; }
+  .rn-pb__ar { margin: 0; font-family: var(--serif); font-size: 1.6rem; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+  .rn-pb__roman { margin: 0; color: var(--muted); font-style: italic; }
+  .rn-pb__line { margin: 0; font-size: 15px; line-height: 1.55; }
+  .rn-pb__save { justify-self: start; margin-top: 6px; min-height: 44px; }
+  .rn-pb__note { max-width: 70ch; }
+</style>
