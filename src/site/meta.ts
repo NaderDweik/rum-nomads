@@ -48,6 +48,7 @@ export const meta: DemoMeta = {
       'A waiting list that books the next person when a place opens',
       'Reminders for the team to send, written in each guest\'s language',
       'Guest cards for the team with history and notes',
+      'An activity log of every change at the staff desk',
     ],
     ar: [
       'إقامة ليلة بليلة مع أسعار نهاية الأسبوع',
@@ -79,6 +80,7 @@ export const meta: DemoMeta = {
       'قائمة انتظار تحجز للشخص التالي فور توفر مكان',
       'رسائل تذكير جاهزة للإرسال بلغة كل ضيف',
       'بطاقات الضيوف للفريق مع السجل والملاحظات',
+      'سجل لكل تغيير يتم من مكتب الفريق',
     ],
   },
   views: ['', 'stay', 'tours', 'stars', 'trip', 'packing', 'sky', 'tents', 'sun', 'split', 'itinerary', 'phrases', 'weather', 'map', 'currency', 'comfort', 'offline', 'privacy', 'cancel', 'postcard', 'recap', 'sessions', 'manage', 'desk'],
