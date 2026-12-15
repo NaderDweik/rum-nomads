@@ -1,4 +1,5 @@
 ---
+import StaffDesk from '../features/staff-desk/Desk.astro';
 import ManageBooking from '../features/manage-booking/Manage.astro';
 import Sessions from '../features/sessions/Sessions.astro';
 import PrivacyCentre from '../features/privacy-centre/PrivacyCentre.astro';
@@ -493,6 +494,7 @@ const recT = isAr ? recAr : recEn;
     <TripRecap lang={lang} />
     <Sessions lang={lang} />
     <ManageBooking lang={lang} />
+    <StaffDesk lang={lang} />
     <section class="rn-view rn-missing" data-view="missing" aria-labelledby="rn-h-missing" hidden>
       <div class="rn-wrap rn-missing__card">
         <p class="rn-kicker">{t.missing.kicker}</p>

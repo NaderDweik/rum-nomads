@@ -43,6 +43,7 @@ export const meta: DemoMeta = {
       'Camp evenings: live places for the next two weeks, from the site\'s own API',
       'Session booking with a code in one short form',
       'Guests move or cancel a session with a code or a private link',
+      'A staff desk with a safe sign-in and today at a glance',
     ],
     ar: [
       'إقامة ليلة بليلة مع أسعار نهاية الأسبوع',
@@ -69,12 +70,13 @@ export const meta: DemoMeta = {
       'أمسيات المخيّم: الأماكن المتبقية مباشرةً لأسبوعين قادمين',
       'حجز الجلسات بنموذج قصير مع رمز للحجز',
       'نقل حجز الجلسة أو إلغاؤه برمز أو رابط خاص',
+      'مكتب للفريق بتسجيل دخول آمن وملخص لليوم',
     ],
   },
-  views: ['', 'stay', 'tours', 'stars', 'trip', 'packing', 'sky', 'tents', 'sun', 'split', 'itinerary', 'phrases', 'weather', 'map', 'currency', 'comfort', 'offline', 'privacy', 'cancel', 'postcard', 'recap', 'sessions', 'manage'],
+  views: ['', 'stay', 'tours', 'stars', 'trip', 'packing', 'sky', 'tents', 'sun', 'split', 'itinerary', 'phrases', 'weather', 'map', 'currency', 'comfort', 'offline', 'privacy', 'cancel', 'postcard', 'recap', 'sessions', 'manage', 'desk'],
   pages: {
-    en: ['Home', 'Stay', 'Tours', 'Stargazing', 'My trip', 'Packing list', 'Sky map', 'Compare tents', 'Sun planner', 'Split costs', 'Itinerary', 'Phrasebook', 'Weather guide', 'Wadi Rum map', 'Currency', 'Comfort settings', 'Offline app', 'Privacy centre', 'Cancellation', 'Star postcard', 'Trip recap', 'Camp evenings', 'My session booking'],
-    ar: ['الرئيسية', 'الإقامة', 'الجولات', 'مراقبة النجوم', 'رحلتي', 'قائمة التعبئة', 'خريطة السماء', 'مقارنة الخيام', 'مخطط الشمس', 'قسمة التكاليف', 'جدول الرحلة', 'عبارات البدو', 'دليل الطقس', 'خريطة وادي رم', 'العملة', 'إعدادات الراحة', 'التطبيق دون إنترنت', 'مركز الخصوصية', 'الإلغاء', 'بطاقة النجوم', 'ملخص الرحلة', 'أمسيات المخيّم', 'حجز الجلسة'],
+    en: ['Home', 'Stay', 'Tours', 'Stargazing', 'My trip', 'Packing list', 'Sky map', 'Compare tents', 'Sun planner', 'Split costs', 'Itinerary', 'Phrasebook', 'Weather guide', 'Wadi Rum map', 'Currency', 'Comfort settings', 'Offline app', 'Privacy centre', 'Cancellation', 'Star postcard', 'Trip recap', 'Camp evenings', 'My session booking', 'Camp desk (team)'],
+    ar: ['الرئيسية', 'الإقامة', 'الجولات', 'مراقبة النجوم', 'رحلتي', 'قائمة التعبئة', 'خريطة السماء', 'مقارنة الخيام', 'مخطط الشمس', 'قسمة التكاليف', 'جدول الرحلة', 'عبارات البدو', 'دليل الطقس', 'خريطة وادي رم', 'العملة', 'إعدادات الراحة', 'التطبيق دون إنترنت', 'مركز الخصوصية', 'الإلغاء', 'بطاقة النجوم', 'ملخص الرحلة', 'أمسيات المخيّم', 'حجز الجلسة', 'مكتب المخيّم (للفريق)'],
   },
   palette: [
     { name: { en: 'Night indigo', ar: 'نيلي الليل' }, hex: '#1c2140' },

@@ -10,4 +10,5 @@ export const toolLinks: ToolLink[] = [
   { hash: '#/recap', en: 'Trip recap', ar: 'ملخص الرحلة' },
   { hash: '#/sessions', en: 'Camp evenings', ar: 'أمسيات المخيّم' },
   { hash: '#/manage', en: 'My session booking', ar: 'حجز الجلسة' },
+  { hash: '#/desk', en: 'Team sign-in', ar: 'دخول الفريق' },
 ];
