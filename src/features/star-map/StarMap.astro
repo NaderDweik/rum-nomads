@@ -1,0 +1,204 @@
+---
+// Sky map view (#/sky): the bright stars above Wadi Rum for a chosen Jordan date and hour.
+import { en, ar } from './strings';
+interface Props { lang: 'en' | 'ar'; }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+const hours = Array.from({ length: 24 }, (_, h) => `${String(h).padStart(2, '0')}:00`);
+---
+
+<section class="rn-view" data-view="sky" aria-labelledby="rn-h-sky" hidden>
+  <header class="rn-wrap rn-phead">
+    <p class="rn-kicker">{s.kicker}</p>
+    <h1 class="rn-h1" id="rn-h-sky" tabindex="-1" data-rn-title>{s.title}</h1>
+    <p class="rn-lede">{s.lede}</p>
+  </header>
+
+  <div class="rn-wrap rn-sky" data-sky>
+    <form class="rn-sky__set" data-sky-form novalidate>
+      <div class="rn-field">
+        <label for="rn-sky-date">{s.dateLabel}</label>
+        <input class="rn-input" id="rn-sky-date" type="date" data-sky-date aria-describedby="rn-sky-err" />
+      </div>
+      <div class="rn-field">
+        <label for="rn-sky-hour">{s.hourLabel}</label>
+        <select class="rn-input" id="rn-sky-hour" data-sky-hour>
+          {hours.map((h) => <option value={h.slice(0, 2)}>{h}</option>)}
+        </select>
+      </div>
+      <button class="rn-btn rn-btn--ghost" type="button" data-sky-now>{s.tonight}</button>
+    </form>
+    <p class="rn-err" id="rn-sky-err" data-sky-err hidden>{s.invalidDate}</p>
+
+    <div class="rn-sky__grid">
+      <figure class="rn-sky__chart">
+        <svg viewBox="0 0 400 400" role="img" aria-labelledby="rn-sky-t rn-sky-d" data-sky-svg>
+          <title id="rn-sky-t">{s.chartLabel}</title>
+          <desc id="rn-sky-d">{s.chartDesc}</desc>
+          <circle cx="200" cy="200" r="195" class="rn-sky__disc" />
+          <circle cx="200" cy="200" r="130" class="rn-sky__ring" />
+          <circle cx="200" cy="200" r="65" class="rn-sky__ring" />
+          <text x="200" y="22" class="rn-sky__dir">{s.dirs.n}</text>
+          <text x="200" y="390" class="rn-sky__dir">{s.dirs.s}</text>
+          <text x="12" y="206" class="rn-sky__dir rn-sky__dir--start">{s.dirs.e}</text>
+          <text x="388" y="206" class="rn-sky__dir rn-sky__dir--end">{s.dirs.w}</text>
+          <g data-sky-g></g>
+        </svg>
+      </figure>
+
+      <div class="rn-sky__side">
+        <p class="rn-sky__summary" aria-live="polite" data-sky-summary></p>
+        <p class="rn-sky__day" data-sky-day hidden>{s.daylight}</p>
+        <p class="rn-note" data-sky-moon></p>
+        <h2 class="rn-h3 rn-sky__h">{s.namedTitle}</h2>
+        <ul class="rn-sky__named" data-sky-named></ul>
+      </div>
+    </div>
+
+    <p class="rn-note rn-sky__note">{s.note}</p>
+  </div>
+</section>
+
+<script>
+  import { en, ar } from './strings';
+  import {
+    LINES,
+    compassIndex,
+    isDaylight,
+    moonLit,
+    placeLabels,
+    project,
+    skyAt,
+    tonight,
+    type SkyStar,
+  } from './logic';
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const RADIUS = 195;
+  const host = document.querySelector<HTMLElement>('[data-sky]');
+  if (host) init(host);
+
+  function init(host: HTMLElement) {
+    const lang = host.closest<HTMLElement>('[data-rn]')?.dataset.lang === 'ar' ? 'ar' : 'en';
+    const s = lang === 'ar' ? ar : en;
+
+    const dateIn = host.querySelector<HTMLInputElement>('[data-sky-date]');
+    const hourIn = host.querySelector<HTMLSelectElement>('[data-sky-hour]');
+    const nowBtn = host.querySelector<HTMLButtonElement>('[data-sky-now]');
+    const errEl = host.querySelector<HTMLElement>('[data-sky-err]');
+    const svgG = host.querySelector<SVGGElement>('[data-sky-g]');
+    const summaryEl = host.querySelector<HTMLElement>('[data-sky-summary]');
+    const dayEl = host.querySelector<HTMLElement>('[data-sky-day]');
+    const moonEl = host.querySelector<HTMLElement>('[data-sky-moon]');
+    const namedEl = host.querySelector<HTMLElement>('[data-sky-named]');
+    if (!dateIn || !hourIn || !nowBtn || !errEl || !svgG || !summaryEl || !dayEl || !moonEl || !namedEl) return;
+
+    // Only stars with an Arabic and an English name are labelled, so neither page shows the other language.
+    const labelled = (st: { en?: string; ar?: string }) => (st.en && st.ar ? (lang === 'ar' ? st.ar : st.en) : null);
+    const svgEl = (tag: string, attrs: Record<string, string | number>, cls = '') => {
+      const n = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+      if (cls) n.setAttribute('class', cls);
+      return n;
+    };
+
+    const setToNow = () => {
+      const now = tonight(Date.now());
+      dateIn.value = now.day;
+      hourIn.value = String(now.hour).padStart(2, '0');
+    };
+
+    const render = () => {
+      const day = dateIn.value;
+      const hour = Number(hourIn.value);
+      const sky = /^\d{4}-\d{2}-\d{2}$/.test(day) ? skyAt(day, hour) : null;
+      errEl.hidden = sky !== null;
+      dateIn.setAttribute('aria-invalid', sky === null ? 'true' : 'false');
+      if (!sky) return;
+
+      const when = `${day} ${String(hour).padStart(2, '0')}:00`;
+      const up = sky.filter((x) => x.visible);
+      const byId = new Map<string, SkyStar>(sky.map((x) => [x.id, x]));
+
+      const parts: SVGElement[] = [];
+      for (const [a, b] of LINES) {
+        const sa = byId.get(a);
+        const sb = byId.get(b);
+        if (!sa || !sb || !sa.visible || !sb.visible) continue;
+        const pa = project(sa.alt, sa.az, RADIUS);
+        const pb = project(sb.alt, sb.az, RADIUS);
+        if (!pa || !pb) continue;
+        parts.push(svgEl('line', { x1: pa.x, y1: pa.y, x2: pb.x, y2: pb.y }, 'rn-sky__line'));
+      }
+      for (const st of up) {
+        const p = project(st.alt, st.az, RADIUS);
+        if (!p) continue;
+        const r = Math.min(6, Math.max(1.2, 1.2 + (2 - st.mag) * 0.9));
+        parts.push(svgEl('circle', { cx: p.x, cy: p.y, r }, 'rn-sky__star'));
+      }
+      const tags = [...up]
+        .sort((a, b) => a.mag - b.mag)
+        .flatMap((st) => {
+          const p = project(st.alt, st.az, RADIUS);
+          const name = labelled(st);
+          return p && name ? [{ ...p, name }] : [];
+        });
+      placeLabels(tags).forEach((spot, i) => {
+        if (!spot) return;
+        const t = svgEl('text', { x: spot.x, y: spot.y, 'text-anchor': spot.end ? 'end' : 'start' }, 'rn-sky__label');
+        t.textContent = tags[i].name;
+        parts.push(t);
+      });
+      svgG.replaceChildren(...parts);
+
+      summaryEl.textContent = up.length > 0 ? s.summary(up.length, when) : s.none;
+      dayEl.hidden = !isDaylight(day, hour);
+      moonEl.textContent = s.moon(moonLit(day));
+
+      const named = up
+        .filter((st) => labelled(st))
+        .sort((a, b) => b.alt - a.alt)
+        .map((st) => {
+          const li = document.createElement('li');
+          li.textContent = s.named(labelled(st) ?? st.id, Math.round(st.alt), s.compass[compassIndex(st.az)]);
+          return li;
+        });
+      namedEl.replaceChildren(...named);
+    };
+
+    nowBtn.addEventListener('click', () => {
+      setToNow();
+      render();
+    });
+    dateIn.addEventListener('input', render);
+    hourIn.addEventListener('change', render);
+
+    setToNow();
+    render();
+  }
+</script>
+
+<style is:global>
+  .rn-sky { display: grid; gap: 28px; padding-bottom: 80px; }
+  .rn-sky__set { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); padding: clamp(18px, 3vw, 28px); }
+  .rn-sky__set .rn-field { flex: 1 1 220px; }
+  .rn-sky__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 48px); align-items: start; }
+  .rn-sky__chart { margin: 0; width: 100%; max-width: 520px; justify-self: center; }
+  .rn-sky__chart svg { width: 100%; height: auto; display: block; }
+  .rn-sky__disc { fill: var(--ink); stroke: var(--terra-2); stroke-width: 2; }
+  .rn-sky__ring { fill: none; stroke: var(--sand); stroke-opacity: 0.22; stroke-dasharray: 4 6; }
+  .rn-sky__dir { direction: ltr; fill: var(--sand); font-family: var(--sans); font-size: 15px; font-weight: 700; text-anchor: middle; }
+  .rn-sky__dir--start { text-anchor: start; }
+  .rn-sky__dir--end { text-anchor: end; }
+  .rn-sky__line { stroke: var(--gold); stroke-width: 1.4; stroke-opacity: 0.6; stroke-linecap: round; }
+  .rn-sky__star { fill: var(--sand); }
+  .rn-sky__label { direction: ltr; fill: var(--gold); font-family: var(--sans); font-size: 12px; font-weight: 600; }
+  .rn-sky__side { display: grid; gap: 12px; }
+  .rn-sky__summary { font-family: var(--serif); font-size: 1.25rem; font-weight: 600; }
+  .rn-sky__day { border-inline-start: 3px solid var(--terra-2); padding-inline-start: 12px; }
+  .rn-sky__h { margin-top: 12px; font-size: 1.2rem; }
+  .rn-sky__named { list-style: none; margin: 0; padding: 0; display: grid; }
+  .rn-sky__named li { padding: 10px 0; border-bottom: 1px dashed var(--line); }
+  .rn-sky__note { max-width: 70ch; }
+  @media (max-width: 760px) { .rn-sky__grid { grid-template-columns: minmax(0, 1fr); } }
+</style>
