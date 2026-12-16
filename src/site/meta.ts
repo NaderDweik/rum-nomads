@@ -26,6 +26,7 @@ export const meta: DemoMeta = {
       'Saved “My trip” itinerary',
       'Packing list by season, nights and tours',
       'Sky map of the real stars over the desert',
+      'Compare tents: size, price, view and what is included',
     ],
     ar: [
       'إقامة ليلة بليلة مع أسعار نهاية الأسبوع',
@@ -35,12 +36,13 @@ export const meta: DemoMeta = {
       'خطة «رحلتي» محفوظة',
       'قائمة تعبئة حسب الفصل والليالي والجولات',
       'خريطة للنجوم الحقيقية فوق الصحراء',
+      'مقارنة الخيام: المساحة والسعر والإطلالة وما هو مشمول',
     ],
   },
-  views: ['', 'stay', 'tours', 'stars', 'trip', 'packing', 'sky'],
+  views: ['', 'stay', 'tours', 'stars', 'trip', 'packing', 'sky', 'tents'],
   pages: {
-    en: ['Home', 'Stay', 'Tours', 'Stargazing', 'My trip', 'Packing list', 'Sky map'],
-    ar: ['الرئيسية', 'الإقامة', 'الجولات', 'مراقبة النجوم', 'رحلتي', 'قائمة التعبئة', 'خريطة السماء'],
+    en: ['Home', 'Stay', 'Tours', 'Stargazing', 'My trip', 'Packing list', 'Sky map', 'Compare tents'],
+    ar: ['الرئيسية', 'الإقامة', 'الجولات', 'مراقبة النجوم', 'رحلتي', 'قائمة التعبئة', 'خريطة السماء', 'مقارنة الخيام'],
   },
   palette: [
     { name: { en: 'Night indigo', ar: 'نيلي الليل' }, hex: '#1c2140' },

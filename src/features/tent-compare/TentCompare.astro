@@ -1,0 +1,165 @@
+---
+// Tent comparison view (#/tents): two or three tents side by side. All columns are rendered; the script hides the rest.
+import { content, tents, type TentId } from '../../site/content';
+import { en, ar } from './strings';
+import { FACTS, DEFAULT_SELECTION, TENT_IDS, MAX_COMPARE } from './logic';
+interface Props { lang: 'en' | 'ar'; }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+const t = content[lang];
+const byId = (id: TentId) => tents.find((x) => x.id === id)!;
+const isOn = (id: TentId) => DEFAULT_SELECTION.includes(id);
+---
+
+<section class="rn-view" data-view="tents" aria-labelledby="rn-h-tents-c" hidden>
+  <header class="rn-wrap rn-phead">
+    <p class="rn-kicker">{s.kicker}</p>
+    <h1 class="rn-h1" id="rn-h-tents-c" tabindex="-1" data-rn-title>{s.title}</h1>
+    <p class="rn-lede">{s.lede}</p>
+  </header>
+
+  <div class="rn-wrap rn-tcmp" data-tcmp>
+    <fieldset class="rn-tcmp__pick">
+      <legend>{s.pickLegend}</legend>
+      <div class="rn-pack__chips">
+        {TENT_IDS.map((id) => (
+          <label class="rn-pack__chip">
+            <input type="checkbox" value={id} checked={isOn(id)} data-tcmp-pick />
+            <span>{byId(id).name[lang]}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+    <p class="rn-hint" aria-live="polite" data-tcmp-hint></p>
+
+    <table class="rn-tcmp__table">
+      <caption class="rn-sr">{s.caption}</caption>
+      <thead>
+        <tr>
+          <th scope="col" class="rn-tcmp__corner"><span class="rn-sr">{s.feature}</span></th>
+          {TENT_IDS.map((id) => (
+            <th scope="col" data-tcmp-col={id} hidden={!isOn(id)}>
+              <span class="rn-tcmp__name">{byId(id).name[lang]}</span>
+              <a class="rn-btn rn-btn--ghost rn-tcmp__book" href={`#/stay?tent=${id}`}>{s.choose}<span class="rn-sr"> {byId(id).name[lang]}</span></a>
+            </th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">{s.rows.price}</th>
+          {TENT_IDS.map((id) => (
+            <td data-tcmp-col={id} hidden={!isOn(id)}>
+              <b>{byId(id).rate} {t.common.currency}</b>
+              <span class="rn-tcmp__tag" data-tcmp-tag="price" hidden>{s.lowest}</span>
+            </td>
+          ))}
+        </tr>
+        <tr>
+          <th scope="row">{s.rows.sleeps}</th>
+          {TENT_IDS.map((id) => (
+            <td data-tcmp-col={id} hidden={!isOn(id)}>{byId(id).cap}</td>
+          ))}
+        </tr>
+        <tr>
+          <th scope="row">{s.rows.size}</th>
+          {TENT_IDS.map((id) => (
+            <td data-tcmp-col={id} hidden={!isOn(id)}>
+              {FACTS[id].sizeM2} {s.sizeUnit}
+              <span class="rn-tcmp__tag" data-tcmp-tag="size" hidden>{s.largest}</span>
+            </td>
+          ))}
+        </tr>
+        <tr>
+          <th scope="row">{s.rows.bath}</th>
+          {TENT_IDS.map((id) => (
+            <td data-tcmp-col={id} hidden={!isOn(id)}>{s.bath[FACTS[id].bath]}</td>
+          ))}
+        </tr>
+        <tr>
+          <th scope="row">{s.rows.view}</th>
+          {TENT_IDS.map((id) => (
+            <td data-tcmp-col={id} hidden={!isOn(id)}>{s.views[FACTS[id].view]}</td>
+          ))}
+        </tr>
+        <tr>
+          <th scope="row">{s.rows.included}</th>
+          {TENT_IDS.map((id) => (
+            <td data-tcmp-col={id} hidden={!isOn(id)}>{FACTS[id].perks.map((p) => s.perks[p]).join(', ')}</td>
+          ))}
+        </tr>
+      </tbody>
+    </table>
+
+    <p class="rn-note rn-tcmp__note">{s.note}</p>
+  </div>
+</section>
+
+<script>
+  import { en, ar } from './strings';
+  import type { TentId } from '../../site/content';
+  import { MAX_COMPARE, cheapest, cleanSelection, largest, toggleSelection } from './logic';
+
+  const root = document.querySelector<HTMLElement>('[data-tcmp]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const lang = root.closest<HTMLElement>('[data-rn]')?.dataset.lang === 'ar' ? 'ar' : 'en';
+    const s = lang === 'ar' ? ar : en;
+    const boxes = Array.from(root.querySelectorAll<HTMLInputElement>('[data-tcmp-pick]'));
+    const hint = root.querySelector<HTMLElement>('[data-tcmp-hint]');
+    const cells = Array.from(root.querySelectorAll<HTMLElement>('[data-tcmp-col]'));
+    const tags = Array.from(root.querySelectorAll<HTMLElement>('[data-tcmp-tag]'));
+    if (!hint) return;
+
+    let selected: TentId[] = cleanSelection(boxes.filter((b) => b.checked).map((b) => b.value));
+
+    const apply = () => {
+      const best = { price: cheapest(selected), size: largest(selected) };
+      cells.forEach((c) => {
+        c.hidden = !selected.includes(c.dataset.tcmpCol as TentId);
+      });
+      tags.forEach((tag) => {
+        const col = tag.closest<HTMLElement>('[data-tcmp-col]')?.dataset.tcmpCol;
+        const kind = tag.dataset.tcmpTag === 'price' ? best.price : best.size;
+        tag.hidden = selected.length < 2 || col !== kind;
+      });
+      boxes.forEach((b) => {
+        const on = selected.includes(b.value as TentId);
+        b.checked = on;
+        b.disabled = !on && selected.length >= MAX_COMPARE;
+      });
+      hint.textContent = selected.length < 2 ? s.hintFew : selected.length >= MAX_COMPARE ? s.hintMax : s.hintMany(selected.length);
+    };
+
+    boxes.forEach((b) =>
+      b.addEventListener('change', () => {
+        selected = toggleSelection(selected, b.value as TentId);
+        apply();
+      }),
+    );
+    apply();
+  }
+</script>
+
+<style is:global>
+  .rn-tcmp { display: grid; gap: 24px; padding-bottom: 80px; }
+  .rn-tcmp__pick { min-width: 0; margin: 0; padding: 0; border: 0; display: grid; gap: 8px; }
+  .rn-tcmp__pick legend { padding: 0; margin-bottom: 8px; font-weight: 700; font-size: 15px; }
+  .rn-tcmp__table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; font-size: 15px; }
+  .rn-tcmp__table th, .rn-tcmp__table td { padding: 14px 12px; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; overflow-wrap: anywhere; }
+  .rn-tcmp__table tbody tr:last-child th, .rn-tcmp__table tbody tr:last-child td { border-bottom: 0; }
+  .rn-tcmp__table tbody th { font-weight: 700; width: 30%; }
+  .rn-tcmp__corner { width: 30%; }
+  .rn-tcmp__table thead th { vertical-align: bottom; background: #fffdf8; }
+  .rn-tcmp__name { display: block; margin-bottom: 10px; font-family: var(--serif); font-size: 1.15rem; font-weight: 600; line-height: 1.2; }
+  .rn-tcmp .rn-tcmp__book { width: 100%; min-height: 44px; padding: 8px 10px; font-size: 14px; border-radius: 14px; line-height: 1.3; }
+  .rn-tcmp__table td b { font-family: var(--serif); font-size: 1.15rem; }
+  .rn-tcmp__tag { display: inline-block; margin-top: 6px; padding: 2px 10px; border-radius: 999px; background: var(--gold); color: var(--ink); font-size: 12px; font-weight: 700; line-height: 1.6; }
+  .rn-tcmp__note { max-width: 70ch; }
+  @media (max-width: 480px) {
+    .rn-tcmp__table { font-size: 14px; }
+    .rn-tcmp__table th, .rn-tcmp__table td { padding: 12px 8px; }
+    .rn-tcmp .rn-tcmp__book { font-size: 13px; padding: 8px 6px; }
+  }
+</style>
