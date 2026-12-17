@@ -185,13 +185,13 @@ const hours = Array.from({ length: 24 }, (_, h) => `${String(h).padStart(2, '0')
   .rn-sky__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 48px); align-items: start; }
   .rn-sky__chart { margin: 0; width: 100%; max-width: 520px; justify-self: center; }
   .rn-sky__chart svg { width: 100%; height: auto; display: block; }
-  .rn-sky__disc { fill: var(--ink); stroke: var(--terra-2); stroke-width: 2; }
+  .rn-sky__disc { fill: var(--panel-dark); stroke: var(--terra-2); stroke-width: 2; }
   .rn-sky__ring { fill: none; stroke: var(--sand); stroke-opacity: 0.22; stroke-dasharray: 4 6; }
-  .rn-sky__dir { direction: ltr; fill: var(--sand); font-family: var(--sans); font-size: 15px; font-weight: 700; text-anchor: middle; }
+  .rn-sky__dir { direction: ltr; fill: var(--panel-text); font-family: var(--sans); font-size: 15px; font-weight: 700; text-anchor: middle; }
   .rn-sky__dir--start { text-anchor: start; }
   .rn-sky__dir--end { text-anchor: end; }
   .rn-sky__line { stroke: var(--gold); stroke-width: 1.4; stroke-opacity: 0.6; stroke-linecap: round; }
-  .rn-sky__star { fill: var(--sand); }
+  .rn-sky__star { fill: var(--panel-text); }
   .rn-sky__label { direction: ltr; fill: var(--gold); font-family: var(--sans); font-size: 12px; font-weight: 600; }
   .rn-sky__side { display: grid; gap: 12px; }
   .rn-sky__summary { font-family: var(--serif); font-size: 1.25rem; font-weight: 600; }
