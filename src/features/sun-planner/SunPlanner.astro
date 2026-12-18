@@ -1,0 +1,166 @@
+---
+// Sun planner view (#/sun): sunrise, sunset and golden hours for a chosen day, with the viewpoint that faces each event.
+import { en, ar } from './strings';
+import { VIEWPOINTS } from './logic';
+import { compassIndex } from '../star-map/logic';
+interface Props { lang: 'en' | 'ar'; }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+const viewRows = VIEWPOINTS.map((v) => ({ id: v.id, facing: s.compass[compassIndex(v.facing)] }));
+---
+
+<section class="rn-view" data-view="sun" aria-labelledby="rn-h-sun" hidden>
+  <header class="rn-wrap rn-phead">
+    <p class="rn-kicker">{s.kicker}</p>
+    <h1 class="rn-h1" id="rn-h-sun" tabindex="-1" data-rn-title>{s.title}</h1>
+    <p class="rn-lede">{s.lede}</p>
+  </header>
+
+  <div class="rn-wrap rn-sun" data-sun>
+    <form class="rn-starform" data-sun-form novalidate>
+      <div class="rn-field">
+        <label for="rn-sun-date">{s.dateLabel}</label>
+        <input class="rn-input" id="rn-sun-date" type="date" data-sun-date aria-describedby="rn-sun-err" />
+      </div>
+      <button class="rn-btn rn-btn--ghost" type="button" data-sun-today>{s.today}</button>
+    </form>
+    <p class="rn-err" id="rn-sun-err" data-sun-err hidden>{s.invalidDate}</p>
+
+    <div class="rn-sun__grid">
+      <div class="rn-sun__main">
+        <p class="rn-sun__daylight" aria-live="polite" data-sun-daylight></p>
+        <div class="rn-sun__bar" aria-hidden="true">
+          <span class="rn-sun__day" data-sun-bar-day></span>
+          <span class="rn-sun__gold" data-sun-bar-am></span>
+          <span class="rn-sun__gold" data-sun-bar-pm></span>
+        </div>
+        <p class="rn-sun__scale" aria-hidden="true">{s.scale.map((x) => <span>{x}</span>)}</p>
+        <ol class="rn-sun__events" data-sun-events aria-live="polite"></ol>
+      </div>
+
+      <aside class="rn-sun__views" aria-labelledby="rn-sun-views-h">
+        <h2 class="rn-h3" id="rn-sun-views-h">{s.viewsTitle}</h2>
+        <ul>
+          {viewRows.map((v) => (
+            <li>
+              <b>{s.views[v.id]}</b>
+              <span class="rn-sun__face">{s.faces(v.facing)}</span>
+              <span class="rn-sun__desc">{s.viewDesc[v.id]}</span>
+            </li>
+          ))}
+        </ul>
+      </aside>
+    </div>
+
+    <p class="rn-note rn-sun__note">{s.note}</p>
+  </div>
+</section>
+
+<script>
+  import { en, ar } from './strings';
+  import { compassIndex } from '../star-map/logic';
+  import { hhmm, jordanDay, sunDay, viewpointsFor, type ViewpointId } from './logic';
+
+  const host = document.querySelector<HTMLElement>('[data-sun]');
+  if (host) init(host);
+
+  function init(host: HTMLElement) {
+    const lang = host.closest<HTMLElement>('[data-rn]')?.dataset.lang === 'ar' ? 'ar' : 'en';
+    const s = lang === 'ar' ? ar : en;
+
+    const dateIn = host.querySelector<HTMLInputElement>('[data-sun-date]');
+    const todayBtn = host.querySelector<HTMLButtonElement>('[data-sun-today]');
+    const errEl = host.querySelector<HTMLElement>('[data-sun-err]');
+    const dayEl = host.querySelector<HTMLElement>('[data-sun-daylight]');
+    const barDay = host.querySelector<HTMLElement>('[data-sun-bar-day]');
+    const barAm = host.querySelector<HTMLElement>('[data-sun-bar-am]');
+    const barPm = host.querySelector<HTMLElement>('[data-sun-bar-pm]');
+    const list = host.querySelector<HTMLElement>('[data-sun-events]');
+    if (!dateIn || !todayBtn || !errEl || !dayEl || !barDay || !barAm || !barPm || !list) return;
+
+    const pct = (m: number) => `${(Math.max(0, Math.min(1440, m)) / 1440) * 100}%`;
+    const span = (el: HTMLElement, from: number, to: number) => {
+      el.style.left = pct(from);
+      el.style.width = pct(to - from);
+    };
+    const dirWord = (az: number) => s.compass[compassIndex(az)];
+    const bestNames = (az: number) => viewpointsFor(az).slice(0, 2).map((id: ViewpointId) => s.views[id]).join(', ');
+    const item = (label: string, value: string, detail?: string) => {
+      const li = document.createElement('li');
+      const b = document.createElement('b');
+      b.textContent = label;
+      const v = document.createElement('span');
+      v.className = 'rn-sun__time';
+      v.textContent = value;
+      li.append(b, v);
+      if (detail) {
+        const d = document.createElement('span');
+        d.className = 'rn-sun__best';
+        d.textContent = detail;
+        li.append(d);
+      }
+      return li;
+    };
+
+    const render = () => {
+      const day = dateIn.value;
+      const sun = /^\d{4}-\d{2}-\d{2}$/.test(day) ? sunDay(day) : null;
+      dateIn.setAttribute('aria-invalid', sun === null ? 'true' : 'false');
+      errEl.hidden = sun !== null;
+      if (!sun) {
+        dayEl.textContent = '';
+        list.replaceChildren();
+        return;
+      }
+      const hours = Math.floor(sun.daylight / 60);
+      const mins = Math.round(sun.daylight - hours * 60);
+      dayEl.textContent = s.daylight(hours, mins);
+
+      span(barDay, sun.sunrise, sun.sunset);
+      span(barAm, sun.sunrise, sun.goldenAmEnd);
+      span(barPm, sun.goldenPmStart, sun.sunset);
+
+      list.replaceChildren(
+        item(s.rows.sunrise, hhmm(sun.sunrise), `${s.fromDir(dirWord(sun.azRise))}. ${s.bestSunrise}: ${bestNames(sun.azRise)}`),
+        item(s.rows.goldenAm, hhmm(sun.goldenAmEnd)),
+        item(s.rows.noon, hhmm(sun.noon)),
+        item(s.rows.goldenPm, hhmm(sun.goldenPmStart)),
+        item(s.rows.sunset, hhmm(sun.sunset), `${s.fromDir(dirWord(sun.azSet))}. ${s.bestSunset}: ${bestNames(sun.azSet)}`),
+      );
+    };
+
+    dateIn.addEventListener('input', render);
+    todayBtn.addEventListener('click', () => {
+      dateIn.value = jordanDay(Date.now());
+      render();
+    });
+
+    dateIn.value = jordanDay(Date.now());
+    render();
+  }
+</script>
+
+<style is:global>
+  .rn-sun { display: grid; gap: 28px; padding-bottom: 80px; }
+  .rn-sun__grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 48px); align-items: start; }
+  .rn-sun__main { display: grid; gap: 16px; }
+  .rn-sun__daylight { font-family: var(--serif); font-size: 1.25rem; font-weight: 600; }
+  .rn-sun__bar { direction: ltr; position: relative; height: 16px; border-radius: 999px; background: var(--sand-2); overflow: hidden; }
+  .rn-sun__bar span { position: absolute; top: 0; bottom: 0; }
+  .rn-sun__day { background: var(--gold); opacity: 0.55; }
+  .rn-sun__gold { background: var(--ember); }
+  .rn-sun__scale { direction: ltr; display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; margin-top: -8px; }
+  .rn-sun__events { list-style: none; margin: 0; padding: 0; display: grid; }
+  .rn-sun__events li { display: grid; gap: 4px; padding: 14px 0; border-bottom: 1px dashed var(--line); }
+  .rn-sun__events b { font-weight: 700; }
+  .rn-sun__time { font-family: var(--serif); font-size: 1.5rem; font-weight: 600; color: var(--terra-ink); }
+  .rn-sun__best { color: var(--muted); font-size: 15px; }
+  .rn-sun__views { background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); padding: clamp(18px, 3vw, 26px); }
+  .rn-sun__views ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 14px; }
+  .rn-sun__views li { display: grid; gap: 2px; }
+  .rn-sun__face { color: var(--terra-ink); font-size: 14px; font-weight: 600; }
+  .rn-sun__desc { color: var(--muted); font-size: 15px; }
+  .rn-sun__note { max-width: 70ch; }
+  @media (max-width: 760px) { .rn-sun__grid { grid-template-columns: minmax(0, 1fr); } }
+  @media (prefers-reduced-motion: reduce) { .rn-sun__bar span { transition: none; } }
+</style>
