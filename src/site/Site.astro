@@ -10,6 +10,8 @@ import StarMap from '../features/star-map/StarMap.astro';
 import { en as skyEn, ar as skyAr } from '../features/star-map/strings';
 import TentCompare from '../features/tent-compare/TentCompare.astro';
 import NightToggle from '../features/desert-night/NightToggle.astro';
+import SunPlanner from '../features/sun-planner/SunPlanner.astro';
+import { en as sunEn, ar as sunAr } from '../features/sun-planner/strings';
 import { en as tcEn, ar as tcAr } from '../features/tent-compare/strings';
 
 interface Props { lang: 'en' | 'ar'; }
@@ -23,6 +25,7 @@ const ph = photosFor('rum-nomads');
 const packT = isAr ? packAr : packEn;
 const skyT = isAr ? skyAr : skyEn;
 const tcT = isAr ? tcAr : tcEn;
+const sunT = isAr ? sunAr : sunEn;
 ---
 
 <div class="rn" data-rn data-lang={lang} lang={lang} dir={isAr ? 'rtl' : 'ltr'}>
@@ -260,6 +263,9 @@ const tcT = isAr ? tcAr : tcEn;
       </div>
     </section>
 
+    <!-- ================= SUN PLANNER ================= -->
+    <SunPlanner lang={lang} />
+
     <!-- ================= TENT COMPARISON ================= -->
     <TentCompare lang={lang} />
 
@@ -339,7 +345,7 @@ const tcT = isAr ? tcAr : tcEn;
           </div>
           <button class="rn-btn rn-btn--ember" type="submit" data-rn-srun>{t.stars.run}</button>
         </form>
-        <p class="rn-mt"><a class="rn-btn rn-btn--ghost" href="#/sky">{skyT.openFromStars}</a></p>
+        <p class="rn-mt rn-actions"><a class="rn-btn rn-btn--ghost" href="#/sky">{skyT.openFromStars}</a> <a class="rn-btn rn-btn--ghost" href="#/sun">{sunT.openFromStars}</a></p>
         <p class="rn-err rn-err--block" id="rn-serr" data-rn-serr hidden></p>
 
         <p class="rn-note rn-empty" data-rn-sempty>{t.stars.empty}</p>
@@ -453,6 +459,7 @@ const tcT = isAr ? tcAr : tcEn;
           <li><a href="#/packing">{packT.link}</a></li>
           <li><a href="#/sky">{skyT.link}</a></li>
           <li><a href="#/tents">{tcT.link}</a></li>
+          <li><a href="#/sun">{sunT.link}</a></li>
         </ul>
       </div>
     </div>
