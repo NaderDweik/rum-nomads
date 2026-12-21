@@ -14,6 +14,8 @@ import SunPlanner from '../features/sun-planner/SunPlanner.astro';
 import SplitCosts from '../features/split-costs/SplitCosts.astro';
 import ItineraryBuilder from '../features/itinerary-builder/ItineraryBuilder.astro';
 import { en as itinEn, ar as itinAr } from '../features/itinerary-builder/strings';
+import PhrasebookView from '../features/phrasebook/Phrasebook.astro';
+import { en as phrEn, ar as phrAr } from '../features/phrasebook/strings';
 import { en as splitEn, ar as splitAr } from '../features/split-costs/strings';
 import { en as sunEn, ar as sunAr } from '../features/sun-planner/strings';
 import { en as tcEn, ar as tcAr } from '../features/tent-compare/strings';
@@ -32,6 +34,7 @@ const tcT = isAr ? tcAr : tcEn;
 const sunT = isAr ? sunAr : sunEn;
 const splitT = isAr ? splitAr : splitEn;
 const itinT = isAr ? itinAr : itinEn;
+const phrT = isAr ? phrAr : phrEn;
 ---
 
 <div class="rn" data-rn data-lang={lang} lang={lang} dir={isAr ? 'rtl' : 'ltr'}>
@@ -275,6 +278,9 @@ const itinT = isAr ? itinAr : itinEn;
     <!-- ================= ITINERARY ================= -->
     <ItineraryBuilder lang={lang} />
 
+    <!-- ================= PHRASEBOOK ================= -->
+    <PhrasebookView lang={lang} />
+
     <!-- ================= SUN PLANNER ================= -->
     <SunPlanner lang={lang} />
 
@@ -319,6 +325,7 @@ const itinT = isAr ? itinAr : itinEn;
         <aside class="rn-sum" aria-labelledby="rn-h-sum">
           <h2 class="rn-h3" id="rn-h-sum">{t.tours.sumTitle}</h2>
           <p class="rn-note" data-rn-sum-empty>{t.tours.sumEmpty}</p>
+          <a class="rn-link" href="#/phrases">{phrT.openFromTours}</a>
           <ol class="rn-sumlist" data-rn-sum></ol>
           <p class="rn-total rn-total--big">
             <span>{t.trip.totalTitle}</span>
@@ -476,6 +483,7 @@ const itinT = isAr ? itinAr : itinEn;
           <li><a href="#/sun">{sunT.link}</a></li>
           <li><a href="#/split">{splitT.link}</a></li>
           <li><a href="#/itinerary">{itinT.link}</a></li>
+          <li><a href="#/phrases">{phrT.link}</a></li>
         </ul>
       </div>
     </div>
