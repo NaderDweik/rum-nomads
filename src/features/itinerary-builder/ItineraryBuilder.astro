@@ -1,0 +1,364 @@
+---
+// Itinerary view (#/itinerary): the stays and tours from My trip with their times, plus the visitor's own plans. Saved on this device only.
+import { en, ar } from './strings';
+import { PLACES } from './logic';
+interface Props { lang: 'en' | 'ar'; }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+const durations = [30, 60, 90, 120, 150, 180, 240, 300, 360];
+---
+
+<section class="rn-view" data-view="itinerary" aria-labelledby="rn-h-itin" hidden>
+  <header class="rn-wrap rn-phead">
+    <p class="rn-kicker">{s.kicker}</p>
+    <h1 class="rn-h1" id="rn-h-itin" tabindex="-1" data-rn-title>{s.title}</h1>
+    <p class="rn-lede">{s.lede}</p>
+  </header>
+
+  <div class="rn-wrap rn-itin" data-itin>
+    <p class="rn-note" data-itin-notrip hidden>{s.noTrip} <a class="rn-link" href="#/trip">{s.noTripLink}</a></p>
+
+    <div class="rn-itin__layout">
+      <section class="rn-split__card" aria-labelledby="rn-itin-add-h">
+        <h2 class="rn-h3" id="rn-itin-add-h">{s.addTitle}</h2>
+        <form class="rn-itin__form" data-itin-form novalidate>
+          <div class="rn-field">
+            <label for="rn-itin-what">{s.whatLabel}</label>
+            <select class="rn-input" id="rn-itin-what" data-itin-what></select>
+          </div>
+          <div class="rn-field" data-itin-title-wrap hidden>
+            <label for="rn-itin-title">{s.titleLabel}</label>
+            <input class="rn-input" id="rn-itin-title" type="text" maxlength="60" autocomplete="off" data-itin-title />
+          </div>
+          <div class="rn-itin__row">
+            <div class="rn-field">
+              <label for="rn-itin-day">{s.dayLabel}</label>
+              <input class="rn-input" id="rn-itin-day" type="date" data-itin-day />
+            </div>
+            <div class="rn-field">
+              <label for="rn-itin-time">{s.timeLabel}</label>
+              <input class="rn-input" id="rn-itin-time" type="time" data-itin-time />
+            </div>
+          </div>
+          <div class="rn-itin__row">
+            <div class="rn-field">
+              <label for="rn-itin-min">{s.durationLabel}</label>
+              <select class="rn-input" id="rn-itin-min" data-itin-min>
+                {durations.map((m) => <option value={m}>{s.duration(m)}</option>)}
+              </select>
+            </div>
+            <div class="rn-field">
+              <label for="rn-itin-place">{s.placeLabel}</label>
+              <select class="rn-input" id="rn-itin-place" data-itin-place>
+                {PLACES.map((p) => <option value={p}>{s.places[p]}</option>)}
+              </select>
+            </div>
+          </div>
+          <button class="rn-btn rn-btn--ember" type="submit">{s.add}</button>
+        </form>
+        <p class="rn-err" data-itin-err hidden></p>
+      </section>
+
+      <section class="rn-itin__timeline" aria-labelledby="rn-itin-tl-h">
+        <h2 class="rn-h2" id="rn-itin-tl-h" tabindex="-1">{s.timelineTitle}</h2>
+        <p class="rn-sr" aria-live="polite" data-itin-live></p>
+        <p class="rn-note" data-itin-empty>{s.empty}</p>
+        <div class="rn-itin__days" data-itin-days></div>
+        <button class="rn-btn rn-btn--ghost rn-itin__export" type="button" data-itin-export>{s.exportBtn}</button>
+        <p class="rn-note" data-itin-export-note>{s.exportNote}</p>
+      </section>
+    </div>
+
+    <p class="rn-note rn-itin__note">{s.note}</p>
+  </div>
+</section>
+
+<script>
+  import { en, ar } from './strings';
+  import { loadKey, saveKey, localToday, newId, parseDay } from '../../site/logic';
+  import { tents, tours } from '../../site/content';
+  import {
+    TOUR_SETUP,
+    buildIcs,
+    cleanItems,
+    driveMinutes,
+    endOf,
+    fmtTime,
+    makeItem,
+    sortItems,
+    stayItems,
+    tourLeft,
+    travelNote,
+    tripFrom,
+    type Draft,
+    type Item,
+    type ItemError,
+  } from './logic';
+
+  const KEY = 'itinerary';
+  const host = document.querySelector<HTMLElement>('[data-itin]');
+  if (host) init(host);
+
+  function init(host: HTMLElement) {
+    const lang = host.closest<HTMLElement>('[data-rn]')?.dataset.lang === 'ar' ? 'ar' : 'en';
+    const s = lang === 'ar' ? ar : en;
+    const loc = lang === 'ar' ? 'ar-JO-u-nu-latn' : 'en-GB';
+
+    const $ = <T extends HTMLElement = HTMLElement>(sel: string) => host.querySelector<T>(sel);
+    const noTrip = $('[data-itin-notrip]');
+    const form = $<HTMLFormElement>('[data-itin-form]');
+    const whatSel = $<HTMLSelectElement>('[data-itin-what]');
+    const titleWrap = $<HTMLElement>('[data-itin-title-wrap]');
+    const titleIn = $<HTMLInputElement>('[data-itin-title]');
+    const dayIn = $<HTMLInputElement>('[data-itin-day]');
+    const timeIn = $<HTMLInputElement>('[data-itin-time]');
+    const minSel = $<HTMLSelectElement>('[data-itin-min]');
+    const placeSel = $<HTMLSelectElement>('[data-itin-place]');
+    const errEl = $<HTMLElement>('[data-itin-err]');
+    const liveEl = $('[data-itin-live]');
+    const emptyEl = $('[data-itin-empty]');
+    const daysEl = $<HTMLElement>('[data-itin-days]');
+    const exportBtn = $<HTMLButtonElement>('[data-itin-export]');
+    const timelineHead = $<HTMLElement>('#rn-itin-tl-h');
+    if (!form || !whatSel || !titleWrap || !titleIn || !dayIn || !timeIn || !minSel || !placeSel || !errEl || !liveEl || !emptyEl || !daysEl || !exportBtn) return;
+
+    const el = (tag: string, cls = '', text?: string): HTMLElement => {
+      const n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text !== undefined) n.textContent = text;
+      return n;
+    };
+    const dayLabel = (day: string) => {
+      const ms = parseDay(day);
+      if (ms === null) return day;
+      return new Intl.DateTimeFormat(loc, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(ms));
+    };
+    const tentName = (id: string) => tents.find((t) => t.id === id)?.name[lang] ?? id;
+    const labelOf = (i: Item): string => {
+      if (i.kind === 'checkin') return s.checkIn(tentName(i.ref));
+      if (i.kind === 'checkout') return s.checkOut(tentName(i.ref));
+      if (i.kind === 'tour') return tours.find((t) => t.id === i.ref)?.name[lang] ?? i.ref;
+      return i.title;
+    };
+    const announce = (msg: string) => {
+      liveEl.textContent = msg;
+    };
+    const showErr = (msg: string) => {
+      errEl.textContent = msg;
+      errEl.hidden = msg === '';
+    };
+
+    // Plans the visitor made are stored; stays and tours come from My trip on every read.
+    let items: Item[] = cleanItems(loadKey<unknown>(KEY, []));
+    const trip = () => tripFrom(loadKey<unknown>('trip', []), loadKey<unknown>('addons', {}));
+    const allItems = () => sortItems([...stayItems(trip().stays), ...items]);
+
+    const fillWhat = () => {
+      const { addons } = trip();
+      const prev = whatSel.value || 'custom';
+      const custom = document.createElement('option');
+      custom.value = 'custom';
+      custom.textContent = s.customOption;
+      const opts = tours
+        .filter((tr) => addons[tr.id] > 0)
+        .map((tr) => {
+          const left = tourLeft(items, addons, tr.id);
+          const o = document.createElement('option');
+          o.value = tr.id;
+          o.textContent = left > 0 ? s.leftOption(tr.name[lang], left) : s.doneOption(tr.name[lang]);
+          o.disabled = left < 1;
+          return o;
+        });
+      whatSel.replaceChildren(custom, ...opts);
+      whatSel.value = Array.from(whatSel.options).some((o) => o.value === prev && !o.disabled) ? prev : 'custom';
+      titleWrap.hidden = whatSel.value !== 'custom';
+    };
+
+    const applyDefaults = () => {
+      const tour = tours.find((t) => t.id === whatSel.value);
+      if (tour) {
+        const st = TOUR_SETUP[tour.id];
+        timeIn.value = fmtTime(st.start);
+        minSel.value = String(st.minutes);
+        placeSel.value = st.place;
+      }
+      titleWrap.hidden = whatSel.value !== 'custom';
+    };
+    whatSel.addEventListener('change', applyDefaults);
+
+    const syncDates = () => {
+      const today = localToday();
+      dayIn.min = today;
+      if (!dayIn.value) {
+        const first = trip().stays.map((st) => st.from).filter((d) => d >= today).sort()[0];
+        dayIn.value = first ?? today;
+      }
+    };
+
+    const render = () => {
+      const all = allItems();
+      emptyEl.hidden = all.length > 0;
+      if (noTrip) noTrip.hidden = trip().stays.length > 0 || Object.values(trip().addons).some((n) => n > 0);
+
+      const groups = new Map<string, Item[]>();
+      for (const i of all) groups.set(i.day, [...(groups.get(i.day) ?? []), i]);
+
+      daysEl.replaceChildren(
+        ...[...groups.entries()].map(([day, list]) => {
+          const sec = el('section', 'rn-itin__day');
+          const h = el('h3', 'rn-h3', dayLabel(day));
+          const ol = el('ol', 'rn-itin__list');
+          let latest: Item | null = null;
+          list.forEach((item, idx) => {
+            const prev = idx > 0 ? list[idx - 1] : null;
+            const li = el('li', 'rn-itin__item');
+            const end = endOf(item.day, item.start, item.minutes);
+            const time = el('p', 'rn-itin__time', `${fmtTime(item.start)}–${fmtTime(end.minutes)}`);
+            const body = el('div', 'rn-itin__body');
+            body.append(el('p', 'rn-itin__name', labelOf(item)));
+            const where = s.places[item.place];
+            const meta = [where, s.duration(item.minutes)];
+            if (item.kind === 'checkin' || item.kind === 'checkout') meta.push(s.fromTrip);
+            body.append(el('p', 'rn-itin__meta', meta.join(' · ')));
+            if (prev) {
+              // An earlier, longer plan can still be running: check against whichever one ends last, then the one just before.
+              const endOfItem = (x: Item) => x.start + x.minutes;
+              const worst = latest && endOfItem(latest) > endOfItem(prev) ? latest : prev;
+              const note = travelNote(worst, item) ?? (worst !== prev ? travelNote(prev, item) : null);
+              if (note?.reason === 'overlap') body.append(el('p', 'rn-itin__warn', s.overlap(note.minutes)));
+              else if (note?.reason === 'travel') body.append(el('p', 'rn-itin__warn', s.tight(note.minutes)));
+              else if (driveMinutes(prev.place, item.place) > 0) body.append(el('p', 'rn-itin__meta', s.travel(driveMinutes(prev.place, item.place), s.places[prev.place])));
+            }
+            li.append(time, body);
+            if (item.kind === 'tour' || item.kind === 'custom') {
+              const del = el('button', 'rn-btn rn-btn--ghost rn-btn--sm', s.removeShort) as HTMLButtonElement;
+              del.type = 'button';
+              del.dataset.itinDel = item.id;
+              del.setAttribute('aria-label', s.remove(labelOf(item)));
+              li.append(del);
+            }
+            ol.append(li);
+            if (!latest || item.start + item.minutes > latest.start + latest.minutes) latest = item;
+          });
+          sec.append(h, ol);
+          return sec;
+        }),
+      );
+    };
+
+    const refresh = () => {
+      syncDates();
+      fillWhat();
+      render();
+    };
+
+    minSel.value = '60';
+    applyDefaults();
+    refresh();
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const d: Draft = {
+        what: whatSel.value,
+        title: titleIn.value,
+        day: dayIn.value,
+        time: timeIn.value,
+        minutes: Number(minSel.value),
+        place: placeSel.value,
+      };
+      const { addons } = trip();
+      const res = makeItem(d, { today: localToday(), stored: items, addons, id: newId() });
+      if ('error' in res) {
+        const err: ItemError = res.error;
+        showErr(s.errors[err]);
+        const field: Record<ItemError, HTMLElement> = {
+          whatMissing: whatSel,
+          titleMissing: titleIn,
+          titleLong: titleIn,
+          dayMissing: dayIn,
+          dayPast: dayIn,
+          timeMissing: timeIn,
+          minutesRange: minSel,
+          placeMissing: placeSel,
+          noneLeft: whatSel,
+          full: whatSel,
+        };
+        field[err].focus();
+        return;
+      }
+      items = sortItems([...items, res.item]);
+      saveKey(KEY, items);
+      const label = labelOf(res.item);
+      showErr('');
+      if (res.item.kind === 'custom') titleIn.value = '';
+      refresh();
+      announce(s.added(label));
+    });
+
+    daysEl.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-itin-del]');
+      if (!btn) return;
+      const gone = items.find((i) => i.id === btn.dataset.itinDel);
+      if (!gone) return;
+      items = items.filter((i) => i.id !== gone.id);
+      saveKey(KEY, items);
+      refresh();
+      announce(s.removed(labelOf(gone)));
+      timelineHead?.focus();
+    });
+
+    exportBtn.addEventListener('click', () => {
+      const all = allItems();
+      if (!all.length) {
+        announce(s.exportEmpty);
+        return;
+      }
+      const text = buildIcs(
+        all.map((i) => ({ id: i.id, day: i.day, start: i.start, minutes: i.minutes, summary: labelOf(i), location: s.places[i.place] })),
+        new Date(),
+      );
+      const url = URL.createObjectURL(new Blob([text], { type: 'text/calendar;charset=utf-8' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'rum-nomads-itinerary.ics';
+      document.body.append(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+
+    // Re-read My trip and today's date each time the itinerary is opened.
+    window.addEventListener('hashchange', () => {
+      if (window.location.hash.startsWith('#/itinerary')) {
+        items = cleanItems(loadKey<unknown>(KEY, []));
+        refresh();
+      }
+    });
+  }
+</script>
+
+<style is:global>
+  .rn-itin { display: grid; gap: 28px; padding-bottom: 80px; }
+  .rn-itin__layout { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; align-items: start; }
+  .rn-itin__form { display: grid; gap: 14px; }
+  .rn-itin__row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+  .rn-itin__row > * { min-width: 0; }
+  .rn-itin__row input, .rn-itin__row select { width: 100%; min-width: 0; }
+  .rn-itin__timeline { display: grid; gap: 16px; min-width: 0; }
+  .rn-itin__days { display: grid; gap: 16px; }
+  .rn-itin__day { display: grid; gap: 10px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); padding: clamp(16px, 3vw, 24px); }
+  .rn-itin__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .rn-itin__item { display: grid; grid-template-columns: 116px minmax(0, 1fr) auto; gap: 12px; align-items: start; padding: 12px 0; border-bottom: 1px dashed var(--line); }
+  .rn-itin__item:last-child { border-bottom: 0; }
+  .rn-itin__time { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .rn-itin__name { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+  .rn-itin__meta { margin: 2px 0 0; color: var(--muted); font-size: 14px; }
+  .rn-itin__warn { margin: 6px 0 0; color: var(--terra-ink); font-size: 14px; font-weight: 600; }
+  .rn-itin__item .rn-btn { min-height: 44px; }
+  .rn-itin__export { justify-self: start; }
+  .rn-itin__note { max-width: 70ch; }
+  @media (max-width: 520px) {
+    .rn-itin__item { grid-template-columns: minmax(0, 1fr) auto; }
+    .rn-itin__time { grid-column: 1 / -1; }
+  }
+</style>

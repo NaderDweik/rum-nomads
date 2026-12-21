@@ -29,6 +29,7 @@ export const meta: DemoMeta = {
       'Compare tents: size, price, view and what is included',
       'Sunrise, sunset and golden hour with the best viewpoints',
       'Split shared costs, with who owes whom',
+      'Hour-by-hour itinerary with drive times and a calendar file',
     ],
     ar: [
       'إقامة ليلة بليلة مع أسعار نهاية الأسبوع',
@@ -41,12 +42,13 @@ export const meta: DemoMeta = {
       'مقارنة الخيام: المساحة والسعر والإطلالة وما هو مشمول',
       'الشروق والغروب والساعة الذهبية مع أفضل نقاط المشاهدة',
       'قسمة التكاليف المشتركة، ومن يدين لمن',
+      'جدول رحلة ساعة بساعة مع أوقات القيادة وملف للتقويم',
     ],
   },
-  views: ['', 'stay', 'tours', 'stars', 'trip', 'packing', 'sky', 'tents', 'sun', 'split'],
+  views: ['', 'stay', 'tours', 'stars', 'trip', 'packing', 'sky', 'tents', 'sun', 'split', 'itinerary'],
   pages: {
-    en: ['Home', 'Stay', 'Tours', 'Stargazing', 'My trip', 'Packing list', 'Sky map', 'Compare tents', 'Sun planner', 'Split costs'],
-    ar: ['الرئيسية', 'الإقامة', 'الجولات', 'مراقبة النجوم', 'رحلتي', 'قائمة التعبئة', 'خريطة السماء', 'مقارنة الخيام', 'مخطط الشمس', 'قسمة التكاليف'],
+    en: ['Home', 'Stay', 'Tours', 'Stargazing', 'My trip', 'Packing list', 'Sky map', 'Compare tents', 'Sun planner', 'Split costs', 'Itinerary'],
+    ar: ['الرئيسية', 'الإقامة', 'الجولات', 'مراقبة النجوم', 'رحلتي', 'قائمة التعبئة', 'خريطة السماء', 'مقارنة الخيام', 'مخطط الشمس', 'قسمة التكاليف', 'جدول الرحلة'],
   },
   palette: [
     { name: { en: 'Night indigo', ar: 'نيلي الليل' }, hex: '#1c2140' },
