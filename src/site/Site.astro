@@ -12,6 +12,8 @@ import TentCompare from '../features/tent-compare/TentCompare.astro';
 import NightToggle from '../features/desert-night/NightToggle.astro';
 import SunPlanner from '../features/sun-planner/SunPlanner.astro';
 import SplitCosts from '../features/split-costs/SplitCosts.astro';
+import ItineraryBuilder from '../features/itinerary-builder/ItineraryBuilder.astro';
+import { en as itinEn, ar as itinAr } from '../features/itinerary-builder/strings';
 import { en as splitEn, ar as splitAr } from '../features/split-costs/strings';
 import { en as sunEn, ar as sunAr } from '../features/sun-planner/strings';
 import { en as tcEn, ar as tcAr } from '../features/tent-compare/strings';
@@ -29,6 +31,7 @@ const skyT = isAr ? skyAr : skyEn;
 const tcT = isAr ? tcAr : tcEn;
 const sunT = isAr ? sunAr : sunEn;
 const splitT = isAr ? splitAr : splitEn;
+const itinT = isAr ? itinAr : itinEn;
 ---
 
 <div class="rn" data-rn data-lang={lang} lang={lang} dir={isAr ? 'rtl' : 'ltr'}>
@@ -269,6 +272,9 @@ const splitT = isAr ? splitAr : splitEn;
     <!-- ================= SPLIT COSTS ================= -->
     <SplitCosts lang={lang} />
 
+    <!-- ================= ITINERARY ================= -->
+    <ItineraryBuilder lang={lang} />
+
     <!-- ================= SUN PLANNER ================= -->
     <SunPlanner lang={lang} />
 
@@ -416,6 +422,7 @@ const splitT = isAr ? splitAr : splitEn;
           <p class="rn-total rn-total--big"><b data-rn-trip-total>0</b></p>
           <a class="rn-link" href="#/packing">{packT.link}</a>
           <a class="rn-link" href="#/split">{splitT.openFromTrip}</a>
+          <a class="rn-link" href="#/itinerary">{itinT.openFromTrip}</a>
           <button class="rn-btn rn-btn--ghost rn-btn--block" type="button" data-rn-clear>{t.common.clearAll}</button>
         </aside>
       </div>
@@ -468,6 +475,7 @@ const splitT = isAr ? splitAr : splitEn;
           <li><a href="#/tents">{tcT.link}</a></li>
           <li><a href="#/sun">{sunT.link}</a></li>
           <li><a href="#/split">{splitT.link}</a></li>
+          <li><a href="#/itinerary">{itinT.link}</a></li>
         </ul>
       </div>
     </div>
