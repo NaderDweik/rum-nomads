@@ -15,6 +15,8 @@ import SplitCosts from '../features/split-costs/SplitCosts.astro';
 import ItineraryBuilder from '../features/itinerary-builder/ItineraryBuilder.astro';
 import { en as itinEn, ar as itinAr } from '../features/itinerary-builder/strings';
 import PhrasebookView from '../features/phrasebook/Phrasebook.astro';
+import WeatherGuide from '../features/weather-guide/WeatherGuide.astro';
+import { en as wxEn, ar as wxAr } from '../features/weather-guide/strings';
 import { en as phrEn, ar as phrAr } from '../features/phrasebook/strings';
 import { en as splitEn, ar as splitAr } from '../features/split-costs/strings';
 import { en as sunEn, ar as sunAr } from '../features/sun-planner/strings';
@@ -35,6 +37,7 @@ const sunT = isAr ? sunAr : sunEn;
 const splitT = isAr ? splitAr : splitEn;
 const itinT = isAr ? itinAr : itinEn;
 const phrT = isAr ? phrAr : phrEn;
+const wxT = isAr ? wxAr : wxEn;
 ---
 
 <div class="rn" data-rn data-lang={lang} lang={lang} dir={isAr ? 'rtl' : 'ltr'}>
@@ -281,6 +284,9 @@ const phrT = isAr ? phrAr : phrEn;
     <!-- ================= PHRASEBOOK ================= -->
     <PhrasebookView lang={lang} />
 
+    <!-- ================= WEATHER ================= -->
+    <WeatherGuide lang={lang} />
+
     <!-- ================= SUN PLANNER ================= -->
     <SunPlanner lang={lang} />
 
@@ -430,6 +436,7 @@ const phrT = isAr ? phrAr : phrEn;
           <a class="rn-link" href="#/packing">{packT.link}</a>
           <a class="rn-link" href="#/split">{splitT.openFromTrip}</a>
           <a class="rn-link" href="#/itinerary">{itinT.openFromTrip}</a>
+          <a class="rn-link" href="#/weather">{wxT.openFromTrip}</a>
           <button class="rn-btn rn-btn--ghost rn-btn--block" type="button" data-rn-clear>{t.common.clearAll}</button>
         </aside>
       </div>
@@ -484,6 +491,7 @@ const phrT = isAr ? phrAr : phrEn;
           <li><a href="#/split">{splitT.link}</a></li>
           <li><a href="#/itinerary">{itinT.link}</a></li>
           <li><a href="#/phrases">{phrT.link}</a></li>
+          <li><a href="#/weather">{wxT.link}</a></li>
         </ul>
       </div>
     </div>
