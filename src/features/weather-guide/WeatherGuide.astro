@@ -1,0 +1,169 @@
+---
+// Weather view (#/weather): approximate typical weather by month, with what to wear. Starts on the month of the first stay in My trip.
+import { en, ar } from './strings';
+import { CLIMATE, MONTHS } from './logic';
+interface Props { lang: 'en' | 'ar'; }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+const loc = lang === 'ar' ? 'ar-JO-u-nu-latn' : 'en-GB';
+const monthName = (m: number) => new Intl.DateTimeFormat(loc, { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2026, m - 1, 1)));
+---
+
+<section class="rn-view" data-view="weather" aria-labelledby="rn-h-weather" hidden>
+  <header class="rn-wrap rn-phead">
+    <p class="rn-kicker">{s.kicker}</p>
+    <h1 class="rn-h1" id="rn-h-weather" tabindex="-1" data-rn-title>{s.title}</h1>
+    <p class="rn-lede">{s.lede}</p>
+  </header>
+
+  <div class="rn-wrap rn-wx" data-wx>
+    <div class="rn-wx__top">
+      <div class="rn-field rn-wx__pick">
+        <label for="rn-wx-month">{s.monthLabel}</label>
+        <select class="rn-input" id="rn-wx-month" data-wx-month>
+          {MONTHS.map((m) => <option value={m}>{monthName(m)}</option>)}
+        </select>
+      </div>
+      <p class="rn-note rn-wx__stay" data-wx-stay>{s.noStay}</p>
+    </div>
+
+    <section class="rn-wx__detail" aria-labelledby="rn-wx-detail-h" aria-live="polite" data-wx-detail>
+      <h2 class="rn-h2" id="rn-wx-detail-h" data-wx-name></h2>
+      <dl class="rn-wx__facts">
+        <div><dt>{s.dayHigh}</dt><dd data-wx-hi></dd></div>
+        <div><dt>{s.nightLow}</dt><dd data-wx-lo></dd></div>
+        <div><dt>{s.rainDays}</dt><dd data-wx-rain></dd></div>
+        <div><dt>{s.wind}</dt><dd data-wx-wind></dd></div>
+      </dl>
+      <p class="rn-wx__warn" data-wx-frost hidden>{s.frost}</p>
+      <p class="rn-wx__warn" data-wx-flood hidden>{s.flood}</p>
+      <h3 class="rn-h3">{s.wearTitle}</h3>
+      <ul class="rn-wx__wear" data-wx-wear></ul>
+      <a class="rn-link" href="#/packing">{s.packLink}</a>
+    </section>
+
+    <section class="rn-wx__all" aria-labelledby="rn-wx-all-h">
+      <h2 class="rn-h3" id="rn-wx-all-h">{s.months}</h2>
+      <div class="rn-wx__tablewrap">
+        <table class="rn-wx__table">
+          <caption class="rn-sr">{s.months}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{s.cols.month}</th>
+              <th scope="col">{s.cols.hi}</th>
+              <th scope="col">{s.cols.lo}</th>
+              <th scope="col">{s.cols.rain}</th>
+              <th scope="col">{s.cols.wind}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {MONTHS.map((m) => {
+              const c = CLIMATE[m];
+              return (
+                <tr data-wx-row={m} aria-current="false">
+                  <th scope="row">{monthName(m)}</th>
+                  <td>{c.hi}°C</td>
+                  <td>{c.lo}°C</td>
+                  <td>{c.rainDays}</td>
+                  <td>{s.windShort[c.wind]}{c.dust ? ` ${s.dustShort}` : ''}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="rn-note rn-wx__note">{s.note}</p>
+  </div>
+</section>
+
+<script>
+  import { en, ar } from './strings';
+  import { CLIMATE, floodNote, frostNote, monthsOfStays, startMonth, wearFor } from './logic';
+  import { cleanTrip, loadKey, localToday } from '../../site/logic';
+
+  const host = document.querySelector<HTMLElement>('[data-wx]');
+  if (host) init(host);
+
+  function init(host: HTMLElement) {
+    const lang = host.closest<HTMLElement>('[data-rn]')?.dataset.lang === 'ar' ? 'ar' : 'en';
+    const s = lang === 'ar' ? ar : en;
+    const loc = lang === 'ar' ? 'ar-JO-u-nu-latn' : 'en-GB';
+    const monthName = (m: number) => new Intl.DateTimeFormat(loc, { month: 'long', timeZone: 'UTC' }).format(new Date(Date.UTC(2026, m - 1, 1)));
+
+    const $ = <T extends HTMLElement = HTMLElement>(sel: string) => host.querySelector<T>(sel);
+    const sel = $<HTMLSelectElement>('[data-wx-month]');
+    const stayEl = $('[data-wx-stay]');
+    const nameEl = $('[data-wx-name]');
+    const hiEl = $('[data-wx-hi]');
+    const loEl = $('[data-wx-lo]');
+    const rainEl = $('[data-wx-rain]');
+    const windEl = $('[data-wx-wind]');
+    const floodEl = $<HTMLElement>('[data-wx-flood]');
+    const frostEl = $<HTMLElement>('[data-wx-frost]');
+    const wearEl = $('[data-wx-wear]');
+    const rows = Array.from(host.querySelectorAll<HTMLElement>('[data-wx-row]'));
+    if (!sel || !stayEl || !nameEl || !hiEl || !loEl || !rainEl || !windEl || !floodEl || !frostEl || !wearEl) return;
+
+    const show = (m: number) => {
+      const c = CLIMATE[m];
+      if (!c) return;
+      sel.value = String(m);
+      rows.forEach((r) => r.setAttribute('aria-current', String(r.dataset.wxRow === String(m))));
+      nameEl.textContent = monthName(m);
+      hiEl.textContent = `${c.hi}°C`;
+      loEl.textContent = `${c.lo}°C`;
+      rainEl.textContent = s.rainDaysN(c.rainDays);
+      windEl.textContent = `${s.windDesc[c.wind]}${c.dust ? ` ${s.dust}` : ''}`;
+      floodEl.hidden = !floodNote(m);
+      frostEl.hidden = !frostNote(m);
+      wearEl.replaceChildren(
+        ...wearFor(m).map((w) => {
+          const li = document.createElement('li');
+          li.textContent = s.wear[w];
+          return li;
+        }),
+      );
+    };
+
+    const readStay = () => {
+      const stays = cleanTrip(loadKey<unknown>('trip', []));
+      const months = monthsOfStays(stays);
+      stayEl.textContent = months.length ? s.yourStay(monthName(months[0])) : s.noStay;
+      return stays;
+    };
+
+    const stays = readStay();
+    sel.addEventListener('change', () => show(Number(sel.value)));
+    show(startMonth(stays, localToday()));
+    // Arriving from a link (for example My trip) opens on the stay's month again, as a fresh visit would.
+    window.addEventListener('hashchange', () => {
+      if (window.location.hash.startsWith('#/weather')) show(startMonth(readStay(), localToday()));
+    });
+  }
+</script>
+
+<style is:global>
+  .rn-wx { display: grid; gap: 26px; padding-bottom: 80px; }
+  .rn-wx__top { display: grid; gap: 12px; max-width: 640px; }
+  .rn-wx__pick { max-width: 280px; }
+  .rn-wx__stay { margin: 0; }
+  .rn-wx__detail { display: grid; gap: 14px; background: var(--paper); border: 1px solid var(--line); border-radius: 24px; padding: clamp(18px, 3vw, 28px); }
+  .rn-wx__facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin: 0; }
+  .rn-wx__facts div { display: grid; gap: 4px; border-top: 1px solid var(--line); padding-top: 12px; }
+  .rn-wx__facts dt { color: var(--muted); font-size: 14px; font-weight: 600; }
+  .rn-wx__facts dd { margin: 0; font-size: 16px; line-height: 1.5; }
+  .rn-wx__warn { margin: 0; color: var(--terra-ink); font-weight: 600; }
+  .rn-wx__wear { margin: 0; padding-inline-start: 22px; display: grid; gap: 6px; }
+  .rn-wx__all { display: grid; gap: 12px; }
+  .rn-wx__tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 18px; background: var(--paper); }
+  .rn-wx__table { width: 100%; border-collapse: collapse; font-size: 15px; min-width: 480px; }
+  .rn-wx__table th, .rn-wx__table td { padding: 11px 14px; border-bottom: 1px solid var(--line); text-align: start; }
+  .rn-wx__table tbody tr:last-child th, .rn-wx__table tbody tr:last-child td { border-bottom: 0; }
+  .rn-wx__table thead th { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .rn-wx__table tbody th { font-weight: 700; }
+  .rn-wx__table tr[aria-current="true"] { background: var(--hover); }
+  .rn-wx__table tr[aria-current="true"] th { color: var(--terra-ink); }
+  .rn-wx__note { max-width: 70ch; }
+</style>
