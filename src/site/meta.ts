@@ -32,6 +32,7 @@ export const meta: DemoMeta = {
       'Hour-by-hour itinerary with drive times and a calendar file',
       'Bedouin Arabic phrasebook with meanings and when to say them',
       'Month-by-month weather guide with what to wear',
+      'Illustrated Wadi Rum map with places, distances and tours',
     ],
     ar: [
       'إقامة ليلة بليلة مع أسعار نهاية الأسبوع',
@@ -47,12 +48,13 @@ export const meta: DemoMeta = {
       'جدول رحلة ساعة بساعة مع أوقات القيادة وملف للتقويم',
       'عبارات عربية بدوية مع المعنى ومتى تُقال',
       'دليل طقس شهراً بشهر مع ما الذي تلبسينه',
+      'خريطة توضيحية لوادي رم مع الأماكن والمسافات والجولات',
     ],
   },
-  views: ['', 'stay', 'tours', 'stars', 'trip', 'packing', 'sky', 'tents', 'sun', 'split', 'itinerary', 'phrases', 'weather'],
+  views: ['', 'stay', 'tours', 'stars', 'trip', 'packing', 'sky', 'tents', 'sun', 'split', 'itinerary', 'phrases', 'weather', 'map'],
   pages: {
-    en: ['Home', 'Stay', 'Tours', 'Stargazing', 'My trip', 'Packing list', 'Sky map', 'Compare tents', 'Sun planner', 'Split costs', 'Itinerary', 'Phrasebook', 'Weather guide'],
-    ar: ['الرئيسية', 'الإقامة', 'الجولات', 'مراقبة النجوم', 'رحلتي', 'قائمة التعبئة', 'خريطة السماء', 'مقارنة الخيام', 'مخطط الشمس', 'قسمة التكاليف', 'جدول الرحلة', 'عبارات البدو', 'دليل الطقس'],
+    en: ['Home', 'Stay', 'Tours', 'Stargazing', 'My trip', 'Packing list', 'Sky map', 'Compare tents', 'Sun planner', 'Split costs', 'Itinerary', 'Phrasebook', 'Weather guide', 'Wadi Rum map'],
+    ar: ['الرئيسية', 'الإقامة', 'الجولات', 'مراقبة النجوم', 'رحلتي', 'قائمة التعبئة', 'خريطة السماء', 'مقارنة الخيام', 'مخطط الشمس', 'قسمة التكاليف', 'جدول الرحلة', 'عبارات البدو', 'دليل الطقس', 'خريطة وادي رم'],
   },
   palette: [
     { name: { en: 'Night indigo', ar: 'نيلي الليل' }, hex: '#1c2140' },

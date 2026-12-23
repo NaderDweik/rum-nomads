@@ -1,0 +1,225 @@
+---
+// Map view (#/map): an illustrated, not-to-scale map of places around Wadi Rum, with distances and the tours that go there.
+import { en, ar } from './strings';
+import { PLACES, TOURS, VIEW, minutesLabel } from './logic';
+interface Props { lang: 'en' | 'ar'; }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+const onMap = PLACES.filter((p) => !p.off);
+const offMap = PLACES.filter((p) => p.off);
+const aqaba = PLACES.find((p) => p.id === 'aqaba')!;
+const amman = PLACES.find((p) => p.id === 'amman')!;
+---
+
+<section class="rn-view" data-view="map" aria-labelledby="rn-h-map" hidden>
+  <header class="rn-wrap rn-phead">
+    <p class="rn-kicker">{s.kicker}</p>
+    <h1 class="rn-h1" id="rn-h-map" tabindex="-1" data-rn-title>{s.title}</h1>
+    <p class="rn-lede">{s.lede}</p>
+  </header>
+
+  <div class="rn-wrap rn-map" data-map>
+    <div class="rn-map__chips" role="group" aria-label={s.filterLabel} data-map-filters>
+      {(['all', ...TOURS] as const).map((f) => (
+        <button class="rn-map__chip" type="button" aria-pressed={f === 'all' ? 'true' : 'false'} data-map-filter={f}>{s.filters[f]}</button>
+      ))}
+    </div>
+
+    <div class="rn-map__layout">
+      <figure class="rn-map__figure">
+        <svg class="rn-map__svg" viewBox={`0 0 ${VIEW.w} ${VIEW.h}`} role="group" aria-label={s.mapLabel} data-map-svg>
+          <rect class="rn-map__sand" x="0" y="0" width={VIEW.w} height={VIEW.h} rx="24" />
+          <path class="rn-map__rock" d="M 30 170 L 110 70 L 190 170 Z" />
+          <path class="rn-map__rock" d="M 560 170 L 650 60 L 740 170 Z" />
+          <path class="rn-map__rock" d="M 640 330 L 700 250 L 760 330 Z" />
+          <path class="rn-map__dune" d="M 500 360 q 25 -16 50 0 t 50 0 t 50 0" />
+          <path class="rn-map__dune" d="M 180 380 q 22 -14 44 0 t 44 0" />
+          <path class="rn-map__wadi" d="M 250 215 Q 290 280 330 330" />
+          <path class="rn-map__road" d="M 400 260 Q 250 330 40 440" />
+          <path class="rn-map__road" d="M 400 260 Q 380 150 430 40" />
+          <text class="rn-map__edge" x="56" y="462">{s.names.aqaba} · {s.km(aqaba.km)}</text>
+          <text class="rn-map__edge" x="444" y="30">{s.names.amman} · {s.km(amman.km)}</text>
+          <text class="rn-map__edge rn-map__edge--end" x="770" y="30">{s.north}</text>
+          {onMap.map((p) => (
+            <g class="rn-map__mark" data-map-mark={p.id} role="button" tabindex="0" aria-label={s.names[p.id]} aria-pressed="false">
+              <circle class="rn-map__hit" cx={p.x} cy={p.y} r="22" />
+              <circle class="rn-map__dot" cx={p.x} cy={p.y} r="9" />
+              <text class="rn-map__label" x={p.x} y={p.y - 16} text-anchor="middle">{s.names[p.id]}</text>
+            </g>
+          ))}
+        </svg>
+        <figcaption class="rn-note">{s.note}</figcaption>
+      </figure>
+
+      <div class="rn-map__side">
+        <section aria-labelledby="rn-map-list-h">
+          <h2 class="rn-h3" id="rn-map-list-h">{s.placesTitle}</h2>
+          <ol class="rn-map__list" data-map-list>
+            {onMap.map((p) => (
+              <li data-map-row={p.id}>
+                <button class="rn-map__row" type="button" aria-pressed="false" data-map-pick={p.id}>
+                  <span class="rn-map__name">{s.names[p.id]}</span>
+                  <span class="rn-map__dist">{p.id === 'village' ? s.fromVillage : `${s.km(p.km)} · ${minutesLabel(p.min, s.minutes)}`}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+          <h3 class="rn-h3 rn-map__offh" data-map-off-h>{s.offMap}</h3>
+          <ul class="rn-map__list" data-map-off>
+            {offMap.map((p) => (
+              <li data-map-row={p.id}>
+                <button class="rn-map__row" type="button" aria-pressed="false" data-map-pick={p.id}>
+                  <span class="rn-map__name">{s.names[p.id]}</span>
+                  <span class="rn-map__dist">{s.km(p.km)} · {minutesLabel(p.min, s.minutes)}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section class="rn-map__detail" aria-labelledby="rn-map-detail-h" aria-live="polite" data-map-detail>
+          <h2 class="rn-h3" id="rn-map-detail-h" data-map-name></h2>
+          <p class="rn-map__desc" data-map-desc></p>
+          <p class="rn-map__meta" data-map-dist></p>
+          <h3 class="rn-map__th">{s.toursHere}</h3>
+          <ul class="rn-map__tours" data-map-tours></ul>
+          <p class="rn-note" data-map-none hidden>{s.noTours}</p>
+        </section>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { en, ar } from './strings';
+  import { tours } from '../../site/content';
+  import { minutesLabel, placeById, placesFor, type Filter, type PlaceId } from './logic';
+
+  const host = document.querySelector<HTMLElement>('[data-map]');
+  if (host) init(host);
+
+  function init(host: HTMLElement) {
+    const lang = host.closest<HTMLElement>('[data-rn]')?.dataset.lang === 'ar' ? 'ar' : 'en';
+    const s = lang === 'ar' ? ar : en;
+
+    const $ = <T extends HTMLElement = HTMLElement>(sel: string) => host.querySelector<T>(sel);
+    const nameEl = $('[data-map-name]');
+    const descEl = $('[data-map-desc]');
+    const distEl = $('[data-map-dist]');
+    const toursEl = $('[data-map-tours]');
+    const noneEl = $<HTMLElement>('[data-map-none]');
+    const offH = $<HTMLElement>('[data-map-off-h]');
+    const offList = $<HTMLElement>('[data-map-off]');
+    const marks = Array.from(host.querySelectorAll<SVGGElement>('[data-map-mark]'));
+    const rows = Array.from(host.querySelectorAll<HTMLElement>('[data-map-row]'));
+    const picks = Array.from(host.querySelectorAll<HTMLButtonElement>('[data-map-pick]'));
+    const filters = Array.from(host.querySelectorAll<HTMLButtonElement>('[data-map-filter]'));
+    if (!nameEl || !descEl || !distEl || !toursEl || !noneEl || !offH || !offList) return;
+
+    let filter: Filter = 'all';
+    let selected: PlaceId = 'camp';
+
+    const unit = s.minutes;
+    const tourName = (id: string) => tours.find((t) => t.id === id)?.name[lang] ?? id;
+
+    const select = (id: PlaceId) => {
+      const p = placeById(id);
+      if (!p) return;
+      selected = id;
+      picks.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mapPick === id)));
+      marks.forEach((g) => {
+        const on = g.dataset.mapMark === id;
+        g.setAttribute('aria-pressed', String(on));
+        g.classList.toggle('is-selected', on);
+      });
+      nameEl.textContent = s.names[p.id];
+      descEl.textContent = s.desc[p.id];
+      distEl.textContent = p.id === 'village' ? s.fromVillage : `${s.km(p.km)} · ${minutesLabel(p.min, unit)}`;
+      toursEl.replaceChildren(
+        ...p.tours.map((t) => {
+          const li = document.createElement('li');
+          li.textContent = tourName(t);
+          return li;
+        }),
+      );
+      noneEl.hidden = p.tours.length > 0;
+    };
+
+    const applyFilter = () => {
+      const allowed = new Set(placesFor(filter).map((p) => p.id));
+      filters.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mapFilter === filter)));
+      marks.forEach((g) => {
+        const on = allowed.has(g.dataset.mapMark as PlaceId);
+        g.classList.toggle('is-off', !on);
+      });
+      rows.forEach((li) => {
+        li.hidden = !allowed.has(li.dataset.mapRow as PlaceId);
+      });
+      offH.hidden = filter !== 'all';
+      offList.hidden = filter !== 'all';
+      if (!allowed.has(selected)) select(allowed.has('camp') ? 'camp' : [...allowed][0] as PlaceId);
+    };
+
+    filters.forEach((b) => {
+      b.addEventListener('click', () => {
+        filter = (b.dataset.mapFilter ?? 'all') as Filter;
+        applyFilter();
+      });
+    });
+
+    picks.forEach((b) => b.addEventListener('click', () => select(b.dataset.mapPick as PlaceId)));
+    marks.forEach((g) => {
+      g.addEventListener('click', () => select(g.dataset.mapMark as PlaceId));
+      g.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          select(g.dataset.mapMark as PlaceId);
+        }
+      });
+    });
+
+    select(selected);
+    applyFilter();
+  }
+</script>
+
+<style is:global>
+  .rn-map { display: grid; gap: 22px; padding-bottom: 80px; }
+  .rn-map__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .rn-map__chip { min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--field); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+  .rn-map__chip:hover { background: var(--hover); }
+  .rn-map__chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .rn-map__layout { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 24px; align-items: start; }
+  .rn-map__figure { margin: 0; display: grid; gap: 10px; min-width: 0; }
+  .rn-map__svg { direction: ltr; width: 100%; height: auto; display: block; border-radius: 24px; border: 1px solid var(--line); }
+  .rn-map__sand { fill: var(--sand-2); }
+  .rn-map__rock { fill: var(--ink-2); opacity: 0.22; }
+  .rn-map__dune { fill: none; stroke: var(--terra); stroke-width: 3; stroke-linecap: round; opacity: 0.55; }
+  .rn-map__wadi { fill: none; stroke: var(--terra-2); stroke-width: 3; stroke-dasharray: 2 8; stroke-linecap: round; }
+  .rn-map__road { fill: none; stroke: var(--muted); stroke-width: 2.5; stroke-dasharray: 10 7; opacity: 0.7; }
+  .rn-map__edge { fill: var(--ink); font: 600 15px var(--sans); }
+  .rn-map__edge--end { text-anchor: end; }
+  .rn-map__mark { cursor: pointer; outline: none; }
+  .rn-map__hit { fill: transparent; }
+  .rn-map__dot { fill: var(--terra); stroke: var(--paper); stroke-width: 3; }
+  .rn-map__label { fill: var(--ink); font: 700 14px var(--sans); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
+  .rn-map__mark.is-selected .rn-map__dot { fill: var(--ink); }
+  .rn-map__mark.is-off { opacity: 0.25; }
+  .rn-map__mark:focus-visible .rn-map__dot { stroke: var(--ink); stroke-width: 4; }
+  .rn-map__side { display: grid; gap: 18px; min-width: 0; }
+  .rn-map__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .rn-map__row { width: 100%; min-height: 44px; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 14px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--field); color: var(--ink); font: inherit; text-align: start; cursor: pointer; }
+  .rn-map__row:hover { background: var(--hover); }
+  .rn-map__row[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .rn-map__name { font-weight: 700; }
+  .rn-map__dist { color: var(--muted); font-size: 14px; white-space: nowrap; }
+  .rn-map__offh { margin-top: 10px; }
+  .rn-map__detail { display: grid; gap: 10px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r); padding: clamp(18px, 3vw, 24px); }
+  .rn-map__desc { margin: 0; font-size: 16px; line-height: 1.6; }
+  .rn-map__meta { margin: 0; font-weight: 700; color: var(--terra-ink); }
+  .rn-map__th { margin: 6px 0 0; font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .rn-map__tours { margin: 0; padding-inline-start: 22px; display: grid; gap: 4px; }
+  .rn-map__side .rn-h3 { margin-block-end: 14px; }
+  @media (max-width: 600px) { .rn-map__label, .rn-map__edge { font-size: 24px; } .rn-map__label { stroke-width: 6px; } }
+  @media (prefers-reduced-motion: reduce) { .rn-map__row { transition: none; } }
+</style>
