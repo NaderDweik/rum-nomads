@@ -17,6 +17,8 @@ import { en as itinEn, ar as itinAr } from '../features/itinerary-builder/string
 import PhrasebookView from '../features/phrasebook/Phrasebook.astro';
 import WeatherGuide from '../features/weather-guide/WeatherGuide.astro';
 import { en as wxEn, ar as wxAr } from '../features/weather-guide/strings';
+import RumMap from '../features/rum-map/RumMap.astro';
+import { en as mapEn, ar as mapAr } from '../features/rum-map/strings';
 import { en as phrEn, ar as phrAr } from '../features/phrasebook/strings';
 import { en as splitEn, ar as splitAr } from '../features/split-costs/strings';
 import { en as sunEn, ar as sunAr } from '../features/sun-planner/strings';
@@ -38,6 +40,7 @@ const splitT = isAr ? splitAr : splitEn;
 const itinT = isAr ? itinAr : itinEn;
 const phrT = isAr ? phrAr : phrEn;
 const wxT = isAr ? wxAr : wxEn;
+const mapT = isAr ? mapAr : mapEn;
 ---
 
 <div class="rn" data-rn data-lang={lang} lang={lang} dir={isAr ? 'rtl' : 'ltr'}>
@@ -287,6 +290,9 @@ const wxT = isAr ? wxAr : wxEn;
     <!-- ================= WEATHER ================= -->
     <WeatherGuide lang={lang} />
 
+    <!-- ================= MAP ================= -->
+    <RumMap lang={lang} />
+
     <!-- ================= SUN PLANNER ================= -->
     <SunPlanner lang={lang} />
 
@@ -332,6 +338,7 @@ const wxT = isAr ? wxAr : wxEn;
           <h2 class="rn-h3" id="rn-h-sum">{t.tours.sumTitle}</h2>
           <p class="rn-note" data-rn-sum-empty>{t.tours.sumEmpty}</p>
           <a class="rn-link" href="#/phrases">{phrT.openFromTours}</a>
+          <a class="rn-link" href="#/map">{mapT.openFromTours}</a>
           <ol class="rn-sumlist" data-rn-sum></ol>
           <p class="rn-total rn-total--big">
             <span>{t.trip.totalTitle}</span>
@@ -492,6 +499,7 @@ const wxT = isAr ? wxAr : wxEn;
           <li><a href="#/itinerary">{itinT.link}</a></li>
           <li><a href="#/phrases">{phrT.link}</a></li>
           <li><a href="#/weather">{wxT.link}</a></li>
+          <li><a href="#/map">{mapT.link}</a></li>
         </ul>
       </div>
     </div>
