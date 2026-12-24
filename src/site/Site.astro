@@ -18,6 +18,9 @@ import PhrasebookView from '../features/phrasebook/Phrasebook.astro';
 import WeatherGuide from '../features/weather-guide/WeatherGuide.astro';
 import { en as wxEn, ar as wxAr } from '../features/weather-guide/strings';
 import RumMap from '../features/rum-map/RumMap.astro';
+import Currency from '../features/currency/Currency.astro';
+import { en as curEn, ar as curAr } from '../features/currency/strings';
+import { DEFAULT_SETTINGS, cleanSettings, formatMoney } from '../features/currency/logic';
 import { en as mapEn, ar as mapAr } from '../features/rum-map/strings';
 import { en as phrEn, ar as phrAr } from '../features/phrasebook/strings';
 import { en as splitEn, ar as splitAr } from '../features/split-costs/strings';
@@ -28,7 +31,8 @@ interface Props { lang: 'en' | 'ar'; }
 const { lang } = Astro.props;
 const t = content[lang];
 const isAr = lang === 'ar';
-const fmt = (n: number) => `${n} ${t.common.currency}`;
+const fmt = (n: number) => formatMoney(n, DEFAULT_SETTINGS, t.common.currency);
+const curT = isAr ? curAr : curEn;
 const tourIcon: Record<TourId, 'jeep' | 'camel' | 'balloon'> = { jeep: 'jeep', camel: 'camel', balloon: 'balloon' };
 const tentIcon = (id: TentId) => (id === 'dome' ? 'dome' : 'tent');
 const ph = photosFor('rum-nomads');
@@ -151,7 +155,7 @@ const mapT = isAr ? mapAr : mapEn;
               )}
               <h3>{tn.name[lang]}</h3>
               <p>{tn.desc[lang]}</p>
-              <span class="rn-card__meta">{fmt(tn.rate)} · {t.common.night}</span>
+              <span class="rn-card__meta"><span data-rn-money={tn.rate}>{fmt(tn.rate)}</span> · {t.common.night}</span>
             </a>
           ))}
         </div>
@@ -171,7 +175,7 @@ const mapT = isAr ? mapAr : mapEn;
               )}
               <h3>{tr.name[lang]}</h3>
               <p>{tr.desc[lang]}</p>
-              <span class="rn-card__meta">{fmt(tr.unit)} {tr.unitKey === 'vehicle' ? t.common.perVehicle : t.common.perPerson}</span>
+              <span class="rn-card__meta"><span data-rn-money={tr.unit}>{fmt(tr.unit)}</span> {tr.unitKey === 'vehicle' ? t.common.perVehicle : t.common.perPerson}</span>
             </a>
           ))}
         </div>
@@ -228,7 +232,7 @@ const mapT = isAr ? mapAr : mapEn;
                   )}
                   <span class="rn-tent__name">{tn.name[lang]}</span>
                   <span class="rn-tent__desc">{tn.desc[lang]}</span>
-                  <span class="rn-tent__meta">{t.stay.sleeps} {tn.cap} · <b>{fmt(tn.rate)}</b></span>
+                  <span class="rn-tent__meta">{t.stay.sleeps} {tn.cap} · <b data-rn-money={tn.rate}>{fmt(tn.rate)}</b></span>
                 </span>
               </label>
             ))}
@@ -293,6 +297,9 @@ const mapT = isAr ? mapAr : mapEn;
     <!-- ================= MAP ================= -->
     <RumMap lang={lang} />
 
+    <!-- ================= CURRENCY ================= -->
+    <Currency lang={lang} />
+
     <!-- ================= SUN PLANNER ================= -->
     <SunPlanner lang={lang} />
 
@@ -322,7 +329,7 @@ const mapT = isAr ? mapAr : mapEn;
                 <h2 class="rn-h3">{tr.name[lang]}</h2>
                 <p>{tr.desc[lang]}</p>
                 <p class="rn-tour__price">
-                  {fmt(tr.unit)} <span>{tr.unitKey === 'vehicle' ? t.common.perVehicle : t.common.perPerson}</span>
+                  <span data-rn-money={tr.unit}>{fmt(tr.unit)}</span> <span>{tr.unitKey === 'vehicle' ? t.common.perVehicle : t.common.perPerson}</span>
                 </p>
                 <div class="rn-step" role="group" aria-label={`${tr.name[lang]} · ${t.tours.qtyLabel}`}>
                   <button class="rn-step__btn" type="button" data-rn-dec={tr.id} aria-label={t.tours.stepDown}>−</button>
@@ -444,6 +451,7 @@ const mapT = isAr ? mapAr : mapEn;
           <a class="rn-link" href="#/split">{splitT.openFromTrip}</a>
           <a class="rn-link" href="#/itinerary">{itinT.openFromTrip}</a>
           <a class="rn-link" href="#/weather">{wxT.openFromTrip}</a>
+          <a class="rn-link" href="#/currency">{curT.openFromTrip}</a>
           <button class="rn-btn rn-btn--ghost rn-btn--block" type="button" data-rn-clear>{t.common.clearAll}</button>
         </aside>
       </div>
@@ -500,6 +508,7 @@ const mapT = isAr ? mapAr : mapEn;
           <li><a href="#/phrases">{phrT.link}</a></li>
           <li><a href="#/weather">{wxT.link}</a></li>
           <li><a href="#/map">{mapT.link}</a></li>
+          <li><a href="#/currency">{curT.link}</a></li>
         </ul>
       </div>
     </div>
@@ -521,6 +530,8 @@ const mapT = isAr ? mapAr : mapEn;
     type TentId,
     type TourId,
   } from './content';
+  import { cleanSettings, formatMoney } from '../features/currency/logic';
+  import { en as curEn, ar as curAr } from '../features/currency/strings';
   import {
     addDays,
     cleanAddons,
@@ -562,7 +573,31 @@ const mapT = isAr ? mapAr : mapEn;
       if (text !== undefined) n.textContent = text;
       return n;
     };
-    const fmt = (n: number) => `${n} ${t.common.currency}`;
+    const readCurrency = () => cleanSettings(loadKey<unknown>('currency', null));
+    const fmt = (n: number) => formatMoney(n, readCurrency(), t.common.currency);
+    // Totals are converted for reading only: when another currency is chosen, the JOD amount that is paid is shown under the total.
+    const curS = lang === 'ar' ? curAr : curEn;
+    const jodNotes = new WeakMap<HTMLElement, HTMLElement>();
+    const jodNote = (totalEl: HTMLElement | null, jod: number) => {
+      const p = totalEl?.closest('p');
+      if (!totalEl || !p) return;
+      let note = jodNotes.get(totalEl);
+      if (!note) {
+        note = el('p', 'rn-hint');
+        jodNotes.set(totalEl, note);
+        p.after(note);
+      }
+      const cur = readCurrency();
+      note.hidden = cur.code === 'JOD';
+      note.textContent = cur.code === 'JOD' ? '' : curS.paidIn(formatMoney(jod, { code: 'JOD', rates: cur.rates }, t.common.currency));
+    };
+    // Static prices carry their JOD amount in data-rn-money; they are rewritten in the chosen currency.
+    const paintMoney = () => {
+      const cur = readCurrency();
+      $$<HTMLElement>('[data-rn-money]').forEach((n) => {
+        n.textContent = formatMoney(Number(n.dataset.rnMoney), cur, t.common.currency);
+      });
+    };
     const dayLabel = (day: string) => {
       const ms = parseDay(day);
       if (ms === null) return day;
@@ -768,6 +803,7 @@ const mapT = isAr ? mapAr : mapEn;
       );
       if (nightCountEl) nightCountEl.textContent = `${n} ${n === 1 ? t.common.night : t.common.nights}`;
       totalEl.textContent = fmt(q.total);
+      jodNote(totalEl, q.total);
     };
 
     const renderStay = () => {
@@ -910,6 +946,7 @@ const mapT = isAr ? mapAr : mapEn;
         if (sumEmpty) sumEmpty.hidden = lines.length > 0;
       }
       if (sumTotal) sumTotal.textContent = fmt(tourTotal(addons));
+      jodNote(sumTotal, tourTotal(addons));
     };
 
     const setAddon = (id: TourId, v: number) => {
@@ -1058,6 +1095,7 @@ const mapT = isAr ? mapAr : mapEn;
       if (toursEmpty) toursEmpty.hidden = lineItems.length > 0;
 
       if (tripTotalEl) tripTotalEl.textContent = fmt(tripTotal(stays, addons));
+      jodNote(tripTotalEl, tripTotal(stays, addons));
       if (tripEmpty) tripEmpty.hidden = stays.length > 0 || lineItems.length > 0;
     };
 
@@ -1143,6 +1181,13 @@ const mapT = isAr ? mapAr : mapEn;
     renderTours();
     syncTent();
     syncBadge();
+    paintMoney();
+    window.addEventListener('rn:currency', () => {
+      paintMoney();
+      renderPrice();
+      renderTours();
+      renderTrip();
+    });
     window.addEventListener('hashchange', () => route(false));
     route(true);
   }

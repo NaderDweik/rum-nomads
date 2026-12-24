@@ -83,6 +83,7 @@ const s = lang === 'ar' ? ar : en;
 <script>
   import { en, ar } from './strings';
   import { cleanTrip, cleanAddons, loadKey, saveKey, tripTotal } from '../../site/logic';
+  import { cleanSettings, formatMoney } from '../currency/logic';
   import { content } from '../../site/content';
   import {
     MAX_EXPENSES,
@@ -109,7 +110,11 @@ const s = lang === 'ar' ? ar : en;
     const lang = host.closest<HTMLElement>('[data-rn]')?.dataset.lang === 'ar' ? 'ar' : 'en';
     const s = lang === 'ar' ? ar : en;
     const currency = content[lang].common.currency;
-    const money = (fils: number) => `${(fils / 1000).toFixed(3)} ${currency}`;
+    // Amounts are entered in JOD. JOD keeps its three decimals; other currencies show converted whole units.
+    const money = (fils: number) => {
+      const cur = cleanSettings(loadKey<unknown>('currency', null));
+      return cur.code === 'JOD' ? `${(fils / 1000).toFixed(3)} ${currency}` : formatMoney(fils / 1000, cur, currency);
+    };
 
     const $ = <T extends HTMLElement = HTMLElement>(sel: string) => host.querySelector<T>(sel);
     const nameIn = $<HTMLInputElement>('[data-split-name]');
@@ -291,6 +296,7 @@ const s = lang === 'ar' ? ar : en;
     });
 
     renderAll();
+    window.addEventListener('rn:currency', renderAll);
   }
 </script>
 
