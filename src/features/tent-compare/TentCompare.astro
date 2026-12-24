@@ -3,6 +3,7 @@
 import { content, tents, type TentId } from '../../site/content';
 import { en, ar } from './strings';
 import { FACTS, DEFAULT_SELECTION, TENT_IDS, MAX_COMPARE } from './logic';
+import { DEFAULT_SETTINGS, formatMoney } from '../currency/logic';
 interface Props { lang: 'en' | 'ar'; }
 const { lang } = Astro.props;
 const s = lang === 'ar' ? ar : en;
@@ -50,7 +51,7 @@ const isOn = (id: TentId) => DEFAULT_SELECTION.includes(id);
           <th scope="row">{s.rows.price}</th>
           {TENT_IDS.map((id) => (
             <td data-tcmp-col={id} hidden={!isOn(id)}>
-              <b>{byId(id).rate} {t.common.currency}</b>
+              <b data-rn-money={byId(id).rate}>{formatMoney(byId(id).rate, DEFAULT_SETTINGS, t.common.currency)}</b>
               <span class="rn-tcmp__tag" data-tcmp-tag="price" hidden>{s.lowest}</span>
             </td>
           ))}

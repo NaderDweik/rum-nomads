@@ -1,0 +1,146 @@
+---
+// Currency view (#/currency): show every price in JOD, USD, EUR or SAR, with editable example rates. Saved on this device only.
+import { en, ar } from './strings';
+import { CODES, EXAMPLE_RATES } from './logic';
+interface Props { lang: 'en' | 'ar'; }
+const { lang } = Astro.props;
+const s = lang === 'ar' ? ar : en;
+const foreign = (['USD', 'EUR', 'SAR'] as const);
+---
+
+<section class="rn-view" data-view="currency" aria-labelledby="rn-h-currency" hidden>
+  <header class="rn-wrap rn-phead">
+    <p class="rn-kicker">{s.kicker}</p>
+    <h1 class="rn-h1" id="rn-h-currency" tabindex="-1" data-rn-title>{s.title}</h1>
+    <p class="rn-lede">{s.lede}</p>
+  </header>
+
+  <div class="rn-wrap rn-cur" data-cur>
+    <form class="rn-cur__card" data-cur-form novalidate>
+      <fieldset class="rn-cur__fs">
+        <legend>{s.pickLegend}</legend>
+        <div class="rn-cur__opts">
+          {CODES.map((c) => (
+            <label class="rn-cur__opt">
+              <input type="radio" name="rn-cur-code" value={c} data-cur-code />
+              <span>{s.names[c]}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset class="rn-cur__fs">
+        <legend>{s.ratesTitle}</legend>
+        <p class="rn-hint">{s.rateHint}</p>
+        <div class="rn-cur__rates">
+          {foreign.map((c) => (
+            <div class="rn-field">
+              <label for={`rn-cur-rate-${c}`}>{s.rateLabel(c)}</label>
+              <input class="rn-input" id={`rn-cur-rate-${c}`} type="text" inputmode="decimal" autocomplete="off" value={String(EXAMPLE_RATES[c])} data-cur-rate={c} aria-describedby="rn-cur-err" />
+            </div>
+          ))}
+        </div>
+      </fieldset>
+
+      <div class="rn-cur__actions">
+        <button class="rn-btn rn-btn--ember" type="submit">{s.saveRates}</button>
+        <button class="rn-btn rn-btn--ghost" type="button" data-cur-reset>{s.resetRates}</button>
+      </div>
+      <p class="rn-err" id="rn-cur-err" data-cur-err hidden></p>
+      <p class="rn-sr" aria-live="polite" data-cur-live></p>
+    </form>
+
+    <p class="rn-note rn-cur__pay">{s.payNote}</p>
+  </div>
+</section>
+
+<script>
+  import { en, ar } from './strings';
+  import { CODES, EXAMPLE_RATES, cleanSettings, parseRate, type Code, type ForeignCode, type Settings } from './logic';
+  import { loadKey, saveKey } from '../../site/logic';
+
+  const KEY = 'currency';
+  const host = document.querySelector<HTMLElement>('[data-cur]');
+  if (host) init(host);
+
+  function init(host: HTMLElement) {
+    const lang = host.closest<HTMLElement>('[data-rn]')?.dataset.lang === 'ar' ? 'ar' : 'en';
+    const s = lang === 'ar' ? ar : en;
+
+    const form = host.querySelector<HTMLFormElement>('[data-cur-form]');
+    const radios = Array.from(host.querySelectorAll<HTMLInputElement>('[data-cur-code]'));
+    const rateIns = Array.from(host.querySelectorAll<HTMLInputElement>('[data-cur-rate]'));
+    const resetBtn = host.querySelector<HTMLButtonElement>('[data-cur-reset]');
+    const errEl = host.querySelector<HTMLElement>('[data-cur-err]');
+    const liveEl = host.querySelector<HTMLElement>('[data-cur-live]');
+    if (!form || !resetBtn || !errEl || !liveEl || !radios.length || !rateIns.length) return;
+
+    let settings: Settings = cleanSettings(loadKey<unknown>(KEY, null));
+
+    const show = () => {
+      radios.forEach((r) => {
+        r.checked = r.value === settings.code;
+      });
+      rateIns.forEach((i) => {
+        i.value = String(settings.rates[i.dataset.curRate as ForeignCode]);
+      });
+    };
+
+    // Every price on the site listens for this and repaints itself.
+    const commit = (next: Settings, msg: string) => {
+      settings = next;
+      saveKey(KEY, settings);
+      errEl.hidden = true;
+      errEl.textContent = '';
+      liveEl.textContent = msg;
+      window.dispatchEvent(new CustomEvent('rn:currency'));
+    };
+
+    radios.forEach((r) => {
+      r.addEventListener('change', () => {
+        const code = CODES.find((c) => c === r.value) ?? 'JOD';
+        commit({ ...settings, code: code as Code }, s.chosen(code as Code));
+      });
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const rates = { ...settings.rates };
+      for (const i of rateIns) {
+        const code = i.dataset.curRate as ForeignCode;
+        const v = parseRate(i.value);
+        if (v === null) {
+          errEl.textContent = s.errRate(code);
+          errEl.hidden = false;
+          i.focus();
+          return;
+        }
+        rates[code] = v;
+      }
+      commit({ ...settings, rates }, s.saved);
+      show();
+    });
+
+    resetBtn.addEventListener('click', () => {
+      commit({ ...settings, rates: { ...EXAMPLE_RATES } }, s.reset);
+      show();
+    });
+
+    show();
+  }
+</script>
+
+<style is:global>
+  .rn-cur { display: grid; gap: 18px; padding-bottom: 80px; max-width: 720px; }
+  .rn-cur__card { display: grid; gap: 22px; background: var(--paper); border: 1px solid var(--line); border-radius: 24px; padding: clamp(18px, 3vw, 28px); }
+  .rn-cur__fs { min-width: 0; margin: 0; padding: 0; border: 0; display: grid; gap: 12px; }
+  .rn-cur__fs legend { padding: 0; margin-bottom: 8px; font-family: var(--serif); font-size: 1.35rem; font-weight: 600; }
+  .rn-cur__opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .rn-cur__opt { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 14px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--field); cursor: pointer; font-weight: 600; }
+  .rn-cur__opt input { width: 20px; height: 20px; margin: 0; accent-color: var(--terra); }
+  .rn-cur__opt:has(input:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .rn-cur__opt:has(input:focus-visible) { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .rn-cur__rates { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+  .rn-cur__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .rn-cur__pay { margin: 0; }
+</style>
