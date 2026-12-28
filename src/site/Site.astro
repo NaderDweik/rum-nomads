@@ -1,5 +1,7 @@
 ---
 import PrivacyCentre from '../features/privacy-centre/PrivacyCentre.astro';
+import CancellationPlan from '../features/cancellation/CancellationPlan.astro';
+import { en as canEn, ar as canAr } from '../features/cancellation/strings';
 import OfflineApp from '../features/offline-app/OfflineApp.astro';
 import SiteTools from '../features/site-tools/SiteTools.astro';
 import ComfortSettings from '../features/comfort-settings/ComfortSettings.astro';
@@ -49,6 +51,7 @@ const itinT = isAr ? itinAr : itinEn;
 const phrT = isAr ? phrAr : phrEn;
 const wxT = isAr ? wxAr : wxEn;
 const mapT = isAr ? mapAr : mapEn;
+const canT = isAr ? canAr : canEn;
 ---
 
 <div class="rn" data-rn data-lang={lang} lang={lang} dir={isAr ? 'rtl' : 'ltr'}>
@@ -456,6 +459,7 @@ const mapT = isAr ? mapAr : mapEn;
           <a class="rn-link" href="#/itinerary">{itinT.openFromTrip}</a>
           <a class="rn-link" href="#/weather">{wxT.openFromTrip}</a>
           <a class="rn-link" href="#/currency">{curT.openFromTrip}</a>
+          <a class="rn-link" href="#/cancel">{canT.openFromTrip}</a>
           <button class="rn-btn rn-btn--ghost rn-btn--block" type="button" data-rn-clear>{t.common.clearAll}</button>
         </aside>
       </div>
@@ -471,6 +475,9 @@ const mapT = isAr ? mapAr : mapEn;
     <ComfortSettings lang={lang} />
     <OfflineApp lang={lang} />
     <PrivacyCentre lang={lang} />
+
+    <!-- ================= CANCELLATION ================= -->
+    <CancellationPlan lang={lang} />
     <section class="rn-view rn-missing" data-view="missing" aria-labelledby="rn-h-missing" hidden>
       <div class="rn-wrap rn-missing__card">
         <p class="rn-kicker">{t.missing.kicker}</p>
