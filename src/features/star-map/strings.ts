@@ -1,6 +1,7 @@
 export const en = {
   link: 'Sky map',
   openFromStars: 'Open the sky map for these nights',
+  postcardLink: 'Make a postcard of this sky',
   kicker: 'Sky map',
   title: 'The real sky over Wadi Rum.',
   lede: 'Pick a date and an hour in Jordan time to see which stars are above the desert. The chart is worked out for Wadi Rum village.',
@@ -24,6 +25,7 @@ export const en = {
 export const ar: typeof en = {
   link: 'خريطة السماء',
   openFromStars: 'افتحي خريطة السماء لهذه الليالي',
+  postcardLink: 'اصنعي بطاقة بريدية لهذه السماء',
   kicker: 'خريطة السماء',
   title: 'السماء الحقيقية فوق وادي رم.',
   lede: 'اختاري تاريخاً وساعة بتوقيت الأردن لتري النجوم الظاهرة فوق الصحراء. تُحسب الخريطة لقرية وادي رم.',
