@@ -1,6 +1,7 @@
 ---
 import PrivacyCentre from '../features/privacy-centre/PrivacyCentre.astro';
 import CancellationPlan from '../features/cancellation/CancellationPlan.astro';
+import StarPostcard from '../features/star-postcard/StarPostcard.astro';
 import { en as canEn, ar as canAr } from '../features/cancellation/strings';
 import OfflineApp from '../features/offline-app/OfflineApp.astro';
 import SiteTools from '../features/site-tools/SiteTools.astro';
@@ -478,6 +479,9 @@ const canT = isAr ? canAr : canEn;
 
     <!-- ================= CANCELLATION ================= -->
     <CancellationPlan lang={lang} />
+
+    <!-- ================= STAR POSTCARD ================= -->
+    <StarPostcard lang={lang} />
     <section class="rn-view rn-missing" data-view="missing" aria-labelledby="rn-h-missing" hidden>
       <div class="rn-wrap rn-missing__card">
         <p class="rn-kicker">{t.missing.kicker}</p>
