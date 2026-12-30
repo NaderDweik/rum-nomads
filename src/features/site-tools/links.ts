@@ -7,4 +7,5 @@ export const toolLinks: ToolLink[] = [
   { hash: '#/privacy', en: 'Your data', ar: 'بياناتك' },
   { hash: '#/cancel', en: 'Cancellation', ar: 'الإلغاء' },
   { hash: '#/postcard', en: 'Star postcard', ar: 'بطاقة النجوم' },
+  { hash: '#/recap', en: 'Trip recap', ar: 'ملخص الرحلة' },
 ];
